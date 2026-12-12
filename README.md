@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Website / Web sitesi** | <https://smyrna-pergamum.github.io/skyroam/> |
-| **▶ Play / Oyna** | <https://smyrna-pergamum.github.io/skyroam/play.html> |
+| **Website / Web sitesi** | <https://davidsakbulut.github.io/skyroam/> |
+| **▶ Play / Oyna** | <https://davidsakbulut.github.io/skyroam/play.html> |
 
 ![SkyRoam: an Airbus A320neo over the Bosphorus, Istanbul (a screenshot from the game)](site/img/istanbul-1600.jpg)
 
@@ -17,9 +17,9 @@ The website (`index.html`) is an experimental, scroll-driven film: one evening f
 
 Web sitesi (`index.html`) deneysel, kaydırmayla ilerleyen bir film: canlı harita üzerinde İstanbul’dan Marmara, Çanakkale Boğazı ve Truva üzerinden Bergama’ya tek bir akşam uçuşu. Gezegeni yükleyen ve sesle girmeni sağlayan bir kapıyla açılır. Kaydırdıkça uçak altın rengi bir iz boyunca uçar, güneş batar, şehir ışıkları yanar ve bir bölümde uçak 1903 Wright Flyer’dan A380’e dönüşür. Sonunda herhangi bir yer adı yazarsın; oyun oradan uçarak açılır. Ses, hareketi azaltma ve sade görünüm alttaki şeritte.
 
-The design is also published as a reusable AI design skill: [live-globe-flight-film](https://github.com/smyrna-pergamum/web-design-skills/tree/main/skills/live-globe-flight-film) in [web-design-skills](https://smyrna-pergamum.github.io/web-design-skills/).
+The design is also published as a reusable AI design skill: [live-globe-flight-film](https://github.com/DavidSAkbulut/web-design-skills/tree/main/skills/live-globe-flight-film) in [web-design-skills](https://davidsakbulut.github.io/web-design-skills/).
 
-Tasarım, yeniden kullanılabilir bir yapay zekâ tasarım becerisi olarak da yayımlandı: [web-design-skills](https://smyrna-pergamum.github.io/web-design-skills/) içinde [live-globe-flight-film](https://github.com/smyrna-pergamum/web-design-skills/tree/main/skills/live-globe-flight-film).
+Tasarım, yeniden kullanılabilir bir yapay zekâ tasarım becerisi olarak da yayımlandı: [web-design-skills](https://davidsakbulut.github.io/web-design-skills/) içinde [live-globe-flight-film](https://github.com/DavidSAkbulut/web-design-skills/tree/main/skills/live-globe-flight-film).
 
 ## Launch links / Başlatma bağlantıları
 
