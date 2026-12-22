@@ -103,8 +103,8 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
 const KINDS = {
   bubble:    { open: [-0.30, 0.46, 1.25, 0], bow: 0.95, centre: 0, legend: [0.35, 1.0, 0.55], flood: [0.05, 0.075, 0.06] },
   kaan:      { open: [-0.25, 0.43, 1.30, 0], bow: 0.74, grain: 0.9, worn: 1, nose: 1.26, centre: 0, legend: [0.55, 0.95, 1.0], flood: [0.05, 0.065, 0.08] },
-  hurjet:    { open: [-0.25, 0.42, 1.30, 0], bow: 0.60, grain: 0.9, worn: 1, nose: 1.26, centre: 0, legend: [0.45, 1.0, 0.60], flood: [0.05, 0.07, 0.06] },
-  hurkus:    { open: [-0.24, 0.42, 1.35, 0], bow: 0.66, grain: 0.9, worn: 1, nose: 1.26, centre: 0, legend: [0.45, 1.0, 0.60], flood: [0.055, 0.075, 0.06] },
+  hurjet:    { open: [-0.25, 0.42, 1.30, 0], bow: 1.02, grain: 0.9, worn: 1, nose: 1.26, centre: 0, legend: [0.45, 1.0, 0.60], flood: [0.05, 0.07, 0.06] },
+  hurkus:    { open: [-0.24, 0.42, 1.35, 0], bow: 1.02, grain: 0.9, worn: 1, nose: 1.26, centre: 0, legend: [0.45, 1.0, 0.60], flood: [0.055, 0.075, 0.06] },
   warbird:   { open: [-0.22, 0.40, 1.00, 0], bow: 0.55, clear: true, centre: 0, legend: [0.75, 0.95, 0.50], flood: [0.10, 0.045, 0.03] },
   airliner:  { open: [-0.36, 1.15, 1.10, 0.55], bow: 0, centre: -0.55, legend: [1.0, 0.86, 0.62], flood: [0.09, 0.075, 0.055] },
   turboprop: { open: [-0.16, 0.80, 0.95, 0.38], bow: 0, centre: -0.38, legend: [1.0, 0.80, 0.52], flood: [0.09, 0.07, 0.05] },

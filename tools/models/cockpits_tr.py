@@ -306,8 +306,8 @@ def tubwork(B, wall, sill_mat, sill, half, console, console_u, front=1.75):
         loft(B, 'cloth', [[(f, s * (.10 + a), -.62 - abs(a) * .6 - (.03 if f < 0 else 0)) for a in (-.075, -.04, 0, .04, .075)] for f in (-.4, 0, .22, .27)], smooth=True)
 
 
-def trim(B, half, aft, lean, r, bow_f, bow_half, sill, height):
-    """Things that break up the big surfaces: a padded lip, bolted cover plates, defog slots, grab handles, latches."""
+def trim(B, half, aft, r, rail, sill):
+    """Things that break up the big surfaces: a padded lip, bolted cover plates, defog slots, latches."""
     o = mirror(half)
     cu = sum(u for _, u in o) / len(o)
     lip = [(aft - .002 + max(0, cu - u) * .12, l, u) for l, u in o]
@@ -328,16 +328,13 @@ def trim(B, half, aft, lean, r, bow_f, bow_half, sill, height):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 f.disc('metal', sx * .033, sy * .045, .0032, .0024, .004, .0056, 8)
-        # grab handle on the canopy arch
-        at = lambda deg, out: (bow_f - .030 - out, s * (bow_half - .012) * math.cos(math.radians(deg)), sill + (height - sill) * math.sin(math.radians(deg)) ** .82)
-        tube(B, 'dark metal', [at(24, 0), at(25, .028), at(30, .034), at(35, .028), at(36, 0)], .0065, 10)
         # latches and stencilled plates on the canopy rail
         for i, ff in enumerate((.30, .47, .64)):
-            h = Face(B, ff, s * (bow_half * (.985 if ff < .5 else .93)), sill + .004, 90)
+            h = Face(B, ff, s * (rail * (.985 if ff < .5 else .93)), sill + .004, 90)
             h.box('dark metal', 0, 0, .030, .052, 0, .012, .004)
             h.box('metal', 0, .004, .010, .036, .012, .022, .003)
             h.disc('black', 0, -.012, .006, .005, .022, .026, 12)
-        p = Face(B, .395, s * (bow_half * .97), sill + .005, 90)
+        p = Face(B, .395, s * (rail * .97), sill + .005, 90)
         p.box('yellow', 0, 0, .040, .050, 0, .0016, .0005)
         for i in range(4):
             p.box('black', 0, -.0185 + i * .0125, .040, .0055, .0016, .0022, .0002)
@@ -359,13 +356,6 @@ def wall_details(B, half, sill):
         tube(B, 'dark metal', [(f, s * (half * .96 - .037), sill - .070) for f in (.10, .35, .60, .80)], .004, 8)
         for f in (.18, .36, .54, .72):
             Face(B, f, s * (half * .955 - .032), sill - .058, 0, 90 * s).box('dark metal', 0, 0, .012, .042, 0, .016, .003)
-
-
-def bolts(B, f, half, sill, height, r, lean=0.0):
-    for i in range(1, 24):
-        a = math.pi * i / 24
-        k = 1 - r * .1 / half
-        Face(B, f + lean * math.sin(a) - r - .001, half * k * math.cos(a), sill + (height - sill) * k * math.sin(a) ** .82).disc('dark metal', 0, 0, .0042, .0034, 0, .0022, 8)
 
 
 def grip(B, f, l, u, lean=0.0, scale=1.0, base=True):
@@ -678,9 +668,8 @@ def hurjet():
             keys.button((c - 2) * .021, .050 - r * .021, .017, .015, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234'[r * 5 + c])
     D.append({'k': 'hud', **head_up(B, .66, -.085, .165, .16)})
     nose(B, [(1.0, .50, -.185), (1.6, .45, -.190), (2.3, .36, -.225), (3.1, .24, -.290), (3.8, .12, -.365), (4.3, .010, -.435)], .35, (0, 2.6))
-    bow(B, .60, .445, -.25, .020, 'black', .50, lean=-.03, flat=1.35)
-    bolts(B, .60, .445, -.25, .50, .026, lean=-.03)
-    trim(B, half, .57, 14, .0085, .60, .445, -.25, .50)
+    bow(B, 1.02, .43, -.26, .0075, 'black', .40, lean=-.05, flat=1.4)      # thin and well ahead: it must not block the view
+    trim(B, half, .57, .0085, .445, -.25)
     wall_details(B, .425, -.245)
     B.finish()
     return D
@@ -728,9 +717,8 @@ def hurkus():
     mirror_glass(B, .60, .300, -.020, 14)
     mirror_glass(B, .60, -.300, -.020, -14)
     nose(B, [(1.0, .50, -.190), (1.5, .46, -.185), (2.1, .40, -.195), (2.6, .33, -.225), (2.85, .19, -.330), (3.2, .012, -.50)], 0, (0, 2.7))
-    bow(B, .66, .435, -.24, .015, 'slate', .47, lean=-.03, flat=1.3)
-    bolts(B, .66, .435, -.24, .47, .019, lean=-.03)
-    trim(B, half, .57, 13, .0085, .66, .435, -.24, .47)
+    bow(B, 1.02, .42, -.25, .0075, 'slate', .40, lean=-.05, flat=1.4)
+    trim(B, half, .57, .0085, .435, -.24)
     wall_details(B, .42, -.235)
     B.finish()
     return D
