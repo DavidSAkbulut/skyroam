@@ -100,6 +100,8 @@ export class Weather {
     this.inCloud = 0;           // 0..1 white-out inside the deck
     this.aboveDeck = false;
     this._deckApp = null;
+    this.volumetric = false;    // the sky pass (world/atmosphere.js) draws the clouds instead
+    this.layer = null;          // its cloud base and top, in metres
     this.baseFog = this.scene.fog.density;
     this.turb = { roll: { v: 0 }, pitch: { v: 0 }, yaw: { v: 0 } };
     this.manual = null;        // { speed m/s, from deg } when the player sets the wind
@@ -116,6 +118,13 @@ export class Weather {
     this.canvas.width = innerWidth * r; this.canvas.height = innerHeight * r;
     this.ctx.setTransform(r, 0, 0, r, 0, 0);
     this._dirty = true;
+  }
+
+  /** The volumetric sky takes over the clouds and the overcast deck; rain, snow and wind stay here. */
+  setVolumetric(on) {
+    if (this.volumetric === on) return;
+    this.volumetric = on;
+    this.apply(this.now);
   }
 
   setMode(mode) {
@@ -238,7 +247,7 @@ export class Weather {
   /** Per frame: keep cumulus around the aircraft and draw rain or snow. */
   frame(dt, lonDeg, latDeg, h, heading, speed, ground, dark, showFx) {
     this.updateDeck(lonDeg, latDeg, ground, dark);
-    const want = this._cloudCount || 0;
+    const want = this.volumetric ? 0 : this._cloudCount || 0;
     // with an overcast deck the cumulus are the bumps rising out of its top
     const base = this.deck ? this.deck.top - 260 : (Number.isFinite(ground) ? ground : 0) + (this.now.cloud > 0.75 ? 900 : 1500);
     // add at most two clouds per frame, never on top of the camera
@@ -264,6 +273,14 @@ export class Weather {
     const w = this.now;
     const layer = w.live && w.cloud >= 0.85 ? DECK_LAYERS[w.kind] || DECK_LAYERS.cloud : null;
     if (!layer) { this.removeDeck(); this.inCloud = 0; this.aboveDeck = false; return; }
+    if (this.volumetric) {
+      this.removeDeck();
+      if (!this.layer) return;
+      const h = this.scene.camera.positionCartographic.height, { base, top } = this.layer;
+      this.inCloud = h <= base || h >= top ? 0 : Math.min(1, (h - base) / 90, (top - h) / 90);
+      this.aboveDeck = h >= top;
+      return;
+    }
     const d = this.deck;
     const far = d && Math.hypot(latDeg - d.lat, (lonDeg - d.lon) * Math.cos(latDeg * D2R)) * 111 > 25;
     if (!d || far) {
@@ -334,7 +351,7 @@ export class Weather {
     const ctx = this.ctx, W = innerWidth, H = innerHeight;
     const w = this.now;
     const kind = w.kind === 'storm' ? 'rain' : w.kind;
-    const fog = this.inCloud > 0.01;
+    const fog = this.inCloud > 0.01 && !this.volumetric;
     const falling = show && w.live && (kind === 'rain' || kind === 'snow') && !this.aboveDeck;
     if (!falling && !fog) {
       if (this._dirty) { ctx.clearRect(0, 0, W, H); this._dirty = false; }

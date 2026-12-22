@@ -99,8 +99,8 @@ export class Sky {
     g.dynamicAtmosphereLighting = true;
     g.dynamicAtmosphereLightingFromSun = true;
     // Real low-sun lighting leaves the ground almost black; lift it so dusk still reads.
-    g.lambertDiffuseMultiplier = 4.5;
-    g.vertexShadowDarkness = 0.42;
+    g.lambertDiffuseMultiplier = 1;     // set for the sun's height in update()
+    g.vertexShadowDarkness = 0.3;
     g.lightingFadeOutDistance = 6.5e7; g.lightingFadeInDistance = 9e7; // keep lighting on from any height
     g.nightFadeOutDistance = 6.5e7; g.nightFadeInDistance = 9e7;
     this.scene.highDynamicRange = false;  // no white glare on the city lights
@@ -113,7 +113,7 @@ export class Sky {
     const layers = this.viewer.imageryLayers;
     for (let i = 0; i < layers.length; i++) {
       const l = layers.get(i);
-      if (l !== this.night && l !== this.lamps) { l.nightAlpha = 0.2; l.dayAlpha = 1; }
+      if (l !== this.night && l !== this.lamps) { l.nightAlpha = 1; l.dayAlpha = 1; }
     }
     if (!this.night || !layers.contains(this.night)) {
       this.night = layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
@@ -124,16 +124,22 @@ export class Sky {
     if (!this.lamps || !layers.contains(this.lamps)) this.lamps = layers.addImageryProvider(lightsProvider());
     layers.raiseToTop(this.night);
     layers.raiseToTop(this.lamps);
-    Object.assign(this.night, { dayAlpha: 0, nightAlpha: 0.8, brightness: 0.5, contrast: 2.4, gamma: 2.6, saturation: 1.3 });
-    Object.assign(this.lamps, { dayAlpha: 0, nightAlpha: 1, show: false });
+    // Cesium's own day/night alpha is ignored on terrain with normals, so _grade() fades these by hand
+    Object.assign(this.night, { show: false, alpha: 0, brightness: 0.5, contrast: 2.4, gamma: 2.6, saturation: 1.3 });
+    Object.assign(this.lamps, { alpha: 0, show: false });
   }
 
   /** Close to the ground the street lights carry the night; from high up NASA's glow does. */
   _grade(dark, height) {
     if (!this.night) return;
     const low = 1 - Math.min(1, Math.max(0, (height - 2500) / 12000));
-    this.night.nightAlpha = 0.85 - 0.55 * low;
-    this.lamps.show = dark > 0.05;   // no extra tile requests in daylight
+    this.night.show = dark > 0.05;   // no extra tile requests in daylight
+    const lit = smooth(0.3, 0.75, dark);   // street lights come on after sunset, not while the sun still lights the land
+    this.lamps.show = lit > 0;
+    this.night.alpha = dark * (0.85 - 0.55 * low);
+    this.lamps.alpha = lit;
+    // at night the lights keep their full strength and the land under them is dimmed instead
+    this.scene.globe.vertexShadowDarkness = 0.3 + 0.7 * dark;
   }
 
   /** Sun elevation in degrees above the horizon at lon/lat (degrees). */
@@ -184,25 +190,29 @@ export class Sky {
   }
 
   /** Per frame (cheap enough), with the camera's position in degrees. Returns darkness 0..1. */
-  update(lonDeg, latDeg, cloud = 0) {
+  update(lonDeg, latDeg, cloud = 0, volumetric = false) {
     if (this.night && (!this.viewer.imageryLayers.contains(this.night) || !this.viewer.imageryLayers.contains(this.lamps))) this.attach();
     this.elev = this.sunElevation(lonDeg, latDeg);
     const dark = 1 - smooth(-7, 4, this.elev);      // 0 day … 1 full night
+    // level ground keeps the same brightness while the sun is up; slopes facing away fall into shade
+    this.scene.globe.lambertDiffuseMultiplier = 0.62 / Math.max(0.16, Math.sin(this.elev * D2R));
     const sa = this.scene.skyAtmosphere;
-    sa.brightnessShift = -0.25 * cloud - 0.15 * dark;
-    sa.saturationShift = -0.55 * cloud;
+    const veil = volumetric ? cloud * cloud * 0.8 : cloud;   // drawn clouds leave blue sky between them
+    sa.brightnessShift = -0.25 * veil - 0.15 * dark;
+    sa.saturationShift = -0.55 * veil;
     // the ground's own atmosphere glows blue at night; dim it so the lights carry the scene
     const ga = this.scene.atmosphere;
     if (ga) { ga.brightnessShift = -0.7 * dark - 0.15 * cloud; ga.saturationShift = -0.4 * dark - 0.3 * cloud; }
     if (this.scene.globe.showGroundAtmosphere !== dark < 0.6) this.scene.globe.showGroundAtmosphere = dark < 0.6;
     // models (and the generated aircraft) get dimmer at night, never fully black
-    if (this.scene.light) this.scene.light.intensity = Math.max(0.45, 2.0 * (1 - 0.7 * dark) * (1 - 0.35 * cloud));
+    if (this.scene.light) this.scene.light.intensity = Math.max(0.8, 2.0 * (1 - 0.6 * dark) * (1 - 0.35 * cloud));
     // overcast: a flatter, dimmer ground
     const layers = this.viewer.imageryLayers;
     for (let i = 0; i < layers.length; i++) {
       const l = layers.get(i);
-      if (l !== this.night && l !== this.lamps) { l.brightness = 1 - 0.3 * cloud; l.saturation = 1 - 0.35 * cloud; }
+      if (l !== this.night && l !== this.lamps) { l.brightness = (1 - 0.3 * cloud) * (1 - 0.86 * dark); l.saturation = 1 - 0.35 * cloud; }
     }
+    if (this.scene.skyBox) this.scene.skyBox.show = dark > 0.8;   // no stars while the sky is still bright
     this.dark = dark;
     this._grade(dark, this.viewer.camera.positionCartographic.height);
     return dark;

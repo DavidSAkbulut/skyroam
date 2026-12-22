@@ -244,6 +244,17 @@
           </div>
         </div>
 
+        <div class="field">
+          <span class="label" data-i18n="quality"></span>
+          <div class="seg wrap" role="radiogroup">
+            <label><input type="radio" name="quality" value="auto" checked><span data-i18n="q_auto"></span></label>
+            <label><input type="radio" name="quality" value="low"><span data-i18n="q_low"></span></label>
+            <label><input type="radio" name="quality" value="medium"><span data-i18n="q_medium"></span></label>
+            <label><input type="radio" name="quality" value="high"><span data-i18n="q_high"></span></label>
+            <label><input type="radio" name="quality" value="ultra"><span data-i18n="q_ultra"></span></label>
+          </div>
+        </div>
+
         <div class="field row">
           <label class="check"><input type="checkbox" id="optInvert"><span data-i18n="optInvert"></span></label>
           <label class="check"><input type="checkbox" id="optAssist" checked><span data-i18n="optAssist"></span></label>
@@ -348,6 +359,12 @@
         <button id="resRetryBtn" class="primary" type="button" data-i18n="retry"></button>
       </div>
     </div>
+  </div>
+
+  <div id="loading" role="status" aria-live="polite" hidden>
+    <strong id="loadPlace"></strong>
+    <span id="loadText"></span>
+    <i role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="loadBar"></b></i>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>

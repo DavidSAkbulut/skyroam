@@ -3,18 +3,20 @@
 // models3d.js) is projected to the window every frame, and the instrument is drawn into that quad on a
 // 2D overlay: PFD, navigation display, engine page, HUD, round gauges, UFC text. The camera only turns
 // about the eye in cockpit view, so the overlay stays glued to the screens of the model.
+import { bezel, icp, ufcHornet } from './panels3d.js';
 import { pfd, nd, eicas, asi, attitudeDial, altimeter, headingDial, vsiDial, turnDial, text, line, circle, poly, GRN, CYN, WHT } from './cockpit.js';
 
 const R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const HUDC = '#7dff9a';
+const HUDC = '#4dff7c';
+const KEYS = new Set(['icp', 'ufc18']);   // panels of keys: no glass over them
 const ROUND = new Set(['asi', 'ai', 'alt', 'hdg', 'vsi', 'turn']);
 
 /** HUD symbology in a square s x s at (x, y): pitch ladder, flight path marker, speed, altitude, heading. */
 function hud(g, x, y, s, d) {
   const cx = x + s / 2, cy = y + s * 0.5, k = s * 0.022;
   g.save(); g.beginPath(); g.arc(cx, cy, s * 0.5, 0, Math.PI * 2); g.clip();
-  g.strokeStyle = HUDC; g.fillStyle = HUDC; g.lineWidth = Math.max(1, s * 0.006);
+  g.strokeStyle = HUDC; g.fillStyle = HUDC; g.lineWidth = Math.max(1, s * 0.0085);
   g.save(); g.translate(cx, cy); g.rotate(-d.roll / R2D);
   for (let p = -30; p <= 30; p += 5) {
     const yy = -(p - d.pitch) * k; if (Math.abs(yy) > s * 0.45) continue;
@@ -28,11 +30,12 @@ function hud(g, x, y, s, d) {
   const fy = cy - clamp(gamma - d.pitch, -12, 12) * k;
   circle(g, cx, fy, s * 0.022); g.stroke();
   line(g, cx - s * 0.06, fy, cx - s * 0.022, fy); line(g, cx + s * 0.022, fy, cx + s * 0.06, fy); line(g, cx, fy - s * 0.022, cx, fy - s * 0.045);
-  text(g, String(Math.round(d.spd)), x + s * 0.2, cy, s * 0.055, HUDC, 'center', 700);
-  g.strokeRect(x + s * 0.13, cy - s * 0.04, s * 0.14, s * 0.08);
-  text(g, String(Math.round(d.alt)), x + s * 0.8, cy, s * 0.055, HUDC, 'center', 700);
-  g.strokeRect(x + s * 0.71, cy - s * 0.04, s * 0.18, s * 0.08);
-  text(g, `M ${(d.spd / 1225).toFixed(2)}`, x + s * 0.2, cy + s * 0.13, s * 0.042, HUDC);
+  for (const bx of [0.10, 0.70]) g.clearRect(x + s * bx, cy - s * 0.045, s * 0.20, s * 0.09);
+  text(g, String(Math.round(d.spd)), x + s * 0.2, cy, s * 0.075, HUDC, 'center', 700);
+  g.strokeRect(x + s * 0.10, cy - s * 0.045, s * 0.20, s * 0.09);
+  text(g, String(Math.round(d.alt)), x + s * 0.8, cy, s * 0.075, HUDC, 'center', 700);
+  g.strokeRect(x + s * 0.70, cy - s * 0.045, s * 0.20, s * 0.09);
+  text(g, `M ${(d.spd / 1225).toFixed(2)}`, x + s * 0.2, cy + s * 0.13, s * 0.052, HUDC);
   text(g, `${d.vs >= 0 ? '+' : ''}${Math.round(d.vs)}`, x + s * 0.8, cy + s * 0.13, s * 0.042, HUDC);
   const ty = y + s * 0.12;
   for (let h = Math.floor((d.hdg - 25) / 5) * 5; h <= d.hdg + 25; h += 5) {
@@ -99,7 +102,7 @@ export class Screens3D {
       const px = s.k === 'hud' ? 512 : 384;
       const c = document.createElement('canvas');
       c.width = w >= h ? px : Math.round(px * w / h); c.height = w >= h ? Math.round(px * h / w) : px;
-      return { ...s, c, g: c.getContext('2d') };
+      return { ...s, c, g: c.getContext('2d'), w0: c.width, h0: c.height };
     });
     this.clear();
   }
@@ -118,11 +121,13 @@ export class Screens3D {
     const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const g = this.g;
+    g.imageSmoothingQuality = 'high';
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
     this.drawn = true;
 
     const s = view;
     this.wind = extra.wind;
+    this.lit = clamp((1 - (extra.dark || 0)) * (0.35 + 0.55 * (extra.sun ?? 1)), 0, 1);
     for (let i = 0; i < this.n1.length; i++) this.n1[i] += (s.throttle - this.n1[i]) * (1 - Math.exp(-dt * (1.2 + i * 0.15)));
     if (dt > 0) { this._acc += ((s.speed - this._lastSpd) / dt - this._acc) * Math.min(1, dt * 2); this._lastSpd = s.speed; }
     const d = {
@@ -142,14 +147,52 @@ export class Screens3D {
     for (const sc of this.list) {
       const a = proj(sc.tl), b = proj(sc.tr), c = proj(sc.bl);
       if (!a || !b || !c) continue;
+      this._fit(sc, Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1])));
       this.paint(sc, d);
       const cw = sc.c.width, ch = sc.c.height;
       g.setTransform((b[0] - a[0]) / cw, (b[1] - a[1]) / cw, (c[0] - a[0]) / ch, (c[1] - a[1]) / ch, a[0], a[1]);
-      if (sc.k === 'hud') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; }
+      if (sc.k === 'hud') { g.shadowColor = 'rgba(0,40,12,0.45)'; g.shadowBlur = 1.2 * dpr * (1 - (extra.dark || 0)); }
       g.drawImage(sc.c, 0, 0);
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      if (sc.k !== 'hud' && !KEYS.has(sc.k)) this._cover(g, sc, cw, ch, extra);
+      if (sc.edge) this._frame(g, sc, cw, ch);
+      g.shadowBlur = 0;
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /** The push-button frame, kept as a picture until its size or the light changes. */
+  _frame(g, sc, w, h) {
+    const [l, t, r, b] = sc.edge, x = Math.ceil(l * w), y = Math.ceil(t * h);
+    if (!sc.frame || sc.frame.w !== w || sc.frame.h !== h || Math.abs(sc.frame.lit - this.lit) >= 0.03) {
+      const c = sc.frame?.c || document.createElement('canvas');
+      c.width = x + w + Math.ceil(r * w); c.height = y + h + Math.ceil(b * h);
+      const f = c.getContext('2d'); f.translate(x, y); bezel(f, w, h, this.lit, sc.edge);
+      sc.frame = { c, w, h, lit: this.lit };
+    }
+    g.drawImage(sc.frame.c, -x, -y);
+  }
+
+  /** Draw each instrument at the size it has on screen, so its lines and digits stay sharp. */
+  _fit(sc, shown) {
+    const long = Math.max(sc.c.width, sc.c.height), want = clamp(Math.ceil(shown / 64) * 64, 192, 1536);
+    if (want === long || (want < long && shown > long - 96)) return;   // some slack, or a shaking head would resize it each frame
+    const k = want / Math.max(sc.w0, sc.h0); sc.c.width = Math.round(sc.w0 * k); sc.c.height = Math.round(sc.h0 * k);
+    sc.sheen = null;
+  }
+
+  /** The glass over a display: dimmer at night, a sheen by day and a shadow from the bezel, so it sits in the panel. */
+  _cover(g, sc, w, h, { dark = 0, sun = 1 }) {
+    const round = ROUND.has(sc.k), day = Math.max(0, 1 - dark) * Math.min(1, sun);
+    if (!sc.sheen) {
+      const s = sc.sheen = g.createLinearGradient(0, 0, w * 0.55, h);
+      s.addColorStop(0, 'rgba(190,215,235,0.20)'); s.addColorStop(0.42, 'rgba(190,215,235,0.07)'); s.addColorStop(0.43, 'rgba(190,215,235,0.02)'); s.addColorStop(1, 'rgba(190,215,235,0.06)');
+      const e = sc.rim = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.38, w / 2, h / 2, Math.max(w, h) * 0.72);
+      e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,0.55)');
+    }
+    const area = () => { if (!round) { g.fillRect(0, 0, w, h); return; } g.beginPath(); g.arc(w / 2, h / 2, Math.min(w, h) * 0.46, 0, Math.PI * 2); g.fill(); };
+    g.fillStyle = sc.rim; area();
+    if (dark > 0.05) { g.fillStyle = `rgba(0,0,0,${(0.30 * dark).toFixed(3)})`; area(); }
+    if (day > 0.05) { g.globalAlpha = day; g.fillStyle = sc.sheen; area(); g.globalAlpha = 1; }
   }
 
   /** Draw one instrument into its own canvas. */
@@ -158,7 +201,7 @@ export class Screens3D {
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (sc.k === 'hud') { g.clearRect(0, 0, w, h); hud(g, (w - m) / 2, (h - m) / 2, m, d); return; }
     // round gauges sit on a clear background so the panel shows around them
-    if (ROUND.has(sc.k)) g.clearRect(0, 0, w, h); else { g.fillStyle = '#05070a'; g.fillRect(0, 0, w, h); }
+    if (KEYS.has(sc.k)) { /* keeps its picture */ } else if (ROUND.has(sc.k)) g.clearRect(0, 0, w, h); else { g.fillStyle = '#05070a'; g.fillRect(0, 0, w, h); }
     const sq = (fn) => fn((w - m) / 2, (h - m) / 2, m);
     const r = m * 0.46, cx = w / 2, cy = h / 2;
     switch (sc.k) {
@@ -167,6 +210,14 @@ export class Screens3D {
       case 'eicas': eicas(g, 0, 0, w, h, d, this.n1, this.engine); break;
       case 'sys': sys(g, w, h, d, this.n1, this.engine); break;
       case 'ufc': ufc(g, w, h, d); break;
+      case 'ufc18': {
+        const now = [w, Math.round(this.lit * 33), Math.round(d.hdg), Math.round(d.spd), d.gear > 0.5].join();
+        if (sc.was === now) return;
+        sc.was = now; ufcHornet(g, w, h, this.lit, d); break;
+      }
+      case 'icp':   // nothing on it moves: draw it again only when the light or its size changes
+        if (sc.was && sc.was.w === w && Math.abs(sc.was.lit - this.lit) < 0.03) return;
+        sc.was = { w, lit: this.lit }; icp(g, w, h, this.lit); break;
       case 'asi': asi(g, cx, cy, r, d.spd, this.vmax, this.vstall); break;
       case 'ai': attitudeDial(g, cx, cy, r, d.pitch, d.roll); break;
       case 'alt': altimeter(g, cx, cy, r, d.alt); break;

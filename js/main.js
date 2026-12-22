@@ -10,6 +10,7 @@ import { readJSON, writeJSON, getToken } from './storage.js';
 import { initMenu } from './menu.js';
 import { Cockpit } from './cockpit.js';
 import { Cockpit3D } from './cockpit3d.js';
+import { Head } from './head.js';
 import { Screens3D } from './screens3d.js';
 import { statsOf, baseById } from './aircraft.js';
 import { Feel } from './feel.js';
@@ -21,6 +22,10 @@ import { Sky, TIME_MODES, TIME_SPEEDS } from './sky.js';
 import { Weather, WX_MODES } from './weather.js';
 import { loadAirports, nearestAirports, runwayEnds, airportPlace, airportsLoaded } from './airports.js';
 import { Mission } from './missions.js';
+import { World } from './world/world.js';
+import { OpenTerrainProvider } from './world/terrain.js';
+import { AircraftEffects } from './world/effects.js';
+import { QUALITY_MODES } from './world/quality.js';
 
 const $ = id => document.getElementById(id);
 const RING_COUNT = 12;
@@ -28,7 +33,7 @@ const PREFS_KEY = 'skyroam.prefs';
 const BEST_KEY = 'skyroam.best';
 
 const prefs = Object.assign(
-  { lang: null, mode: 'free', invert: false, assist: true, google3d: false, muted: false, aircraft: 'b:cessna-172', acCat: 'all', tab: 'fly', calm: false, minimap: true, warnings: true, tod: 'auto', wx: 'live', tspeed: 1, windMan: false, windKmh: 30, windDir: 270, traffic: 'sim', trafficProxy: '', radarRange: 20000, cockpit3d: true },
+  { lang: null, mode: 'free', invert: false, assist: true, google3d: false, muted: false, aircraft: 'b:cessna-172', acCat: 'all', tab: 'fly', calm: false, minimap: true, warnings: true, tod: 'auto', wx: 'live', tspeed: 1, windMan: false, windKmh: 30, windDir: 270, traffic: 'sim', trafficProxy: '', radarRange: 20000, cockpit3d: true, quality: 'auto' },
   readJSON(PREFS_KEY, {}),
 );
 const savePrefs = () => writeJSON(PREFS_KEY, prefs);
@@ -42,6 +47,7 @@ const launch = (() => {
   if (['tr', 'en'].includes(q.get('lang'))) prefs.lang = q.get('lang');
   if (TIME_MODES.includes(q.get('tod'))) prefs.tod = q.get('tod');
   if (TIME_SPEEDS.includes(+q.get('tspeed'))) prefs.tspeed = +q.get('tspeed');
+  if (QUALITY_MODES.includes(q.get('q'))) prefs.quality = q.get('q');
   if (WX_MODES.includes(q.get('wx'))) prefs.wx = q.get('wx');
   if (['off', 'sim', 'live'].includes(q.get('traffic'))) prefs.traffic = q.get('traffic');
   if (['free', 'rings', 'takeoff', 'landing'].includes(q.get('mode'))) prefs.mode = q.get('mode');
@@ -71,7 +77,8 @@ const viewer = new Cesium.Viewer('cesium', {
   baseLayer: false,
   animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false,
   sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
-  selectionIndicator: false, shadows: false, shouldAnimate: true,
+  selectionIndicator: false, shadows: false, shouldAnimate: true, scene3DOnly: true,
+  contextOptions: { webgl: { powerPreference: 'high-performance' } },
 });
 const scene = viewer.scene;
 scene.screenSpaceCameraController.enableInputs = false;
@@ -85,26 +92,50 @@ const weather = new Weather(viewer, $('wx'));
 weather.setMode(prefs.wx);
 weather.setManualWind(prefs.windMan ? prefs.windKmh : NaN, prefs.windDir);
 weather.onChange = () => updateWxLabel();
+const world = new World(viewer, weather, prefs.quality);
+world.onQuality = level => toast(t('qualityLowered', { q: t(`q_${level}`) }), 3000);
+world.apply();
 function updateWxLabel() { $('hWx').textContent = weather.label(getLang()); }
 const TOD_KEY = { auto: 'todAuto', sunrise: 'todSunrise', day: 'todDay', dusk: 'todDusk', night: 'todNight' };
 
-let mapMode = 'loading'; // 'lite' | 'ion' | 'google'
+let mapMode = 'loading'; // 'open' (no token) | 'ion' | 'google' | 'lite' (flat, only if the open terrain can't run)
+const ESRI_IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
 function addLiteImagery() {
   viewer.imageryLayers.removeAll();
   viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    url: ESRI_IMAGERY,
     maximumLevel: 19,
     credit: new Cesium.Credit('Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'),
   }));
 }
 
+// Real terrain and 3D cities from open data, without a token. Old browsers without the needed worker
+// features still get the flat map.
+function addOpenWorld() {
+  addLiteImagery();
+  try {
+    if (typeof OffscreenCanvas === 'undefined') throw new Error('OffscreenCanvas is not supported');
+    viewer.terrainProvider = new OpenTerrainProvider(useFlatMap);
+    world.addCities(ESRI_IMAGERY);
+    mapMode = 'open';
+  } catch (e) {
+    console.warn('Open terrain unavailable, using the flat map', e);
+    useFlatMap();
+  }
+}
+function useFlatMap() {
+  viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider();
+  mapMode = 'lite';
+  if (state && phase !== 'menu') startFlight();   // the ground just moved: begin this flight again on the flat map
+}
+
 async function setupMap() {
-  if (!token) { addLiteImagery(); mapMode = 'lite'; return; }
+  if (!token) { addOpenWorld(); return; }
   try {
     const [imagery, terrain] = await Promise.all([
       Cesium.createWorldImageryAsync({ style: Cesium.IonWorldImageryStyle.AERIAL }),
-      Cesium.createWorldTerrainAsync({ requestWaterMask: true }),
+      Cesium.createWorldTerrainAsync({ requestWaterMask: true, requestVertexNormals: true }),
     ]);
     viewer.imageryLayers.addImageryProvider(imagery);
     viewer.terrainProvider = terrain;
@@ -112,9 +143,7 @@ async function setupMap() {
   } catch (e) {
     console.warn('Cesium ion failed, falling back to Lite mode', e);
     Cesium.Ion.defaultAccessToken = '';
-    viewer.terrainProvider = new Cesium.EllipsoidTerrainProvider();
-    addLiteImagery();
-    mapMode = 'lite';
+    addOpenWorld();
     toast(t('tokenFailed'), 6000);
     return;
   }
@@ -171,10 +200,12 @@ async function terrainHeight(latDeg, lonDeg) {
 const input = new Input();
 input.invert = prefs.invert;
 const plane = new PlaneModel(scene);
+const effects = new AircraftEffects(scene);
 const course = new RingCourse(viewer);
 const sound = new EngineSound();
 const cockpit = new Cockpit($('cockpit'));
 const cockpit3d = new Cockpit3D(scene);
+const head = new Head();
 const screens3d = new Screens3D(scene);
 cockpit3d.enabled = prefs.cockpit3d !== false;
 cockpit3d.onReady = () => applyCamView();
@@ -200,7 +231,7 @@ let ac = null;                 // resolved aircraft in use
 let state = null;
 let prevSnap = {}, curSnap = {}, drawSnap = {};
 let accumulator = 0;
-let phase = 'menu';            // 'menu' | 'flying' | 'paused' | 'crashed' | 'finished'
+let phase = 'menu';            // 'menu' | 'loading' | 'flying' | 'paused' | 'crashed' | 'finished'
 let camMode = 'chase';          // 'chase' | 'cockpit' (interior) | 'nose'
 const CAM_MODES = ['chase', 'cockpit', 'nose'];
 let camPos = null;
@@ -231,6 +262,7 @@ function setAircraft(resolved) {
   // light aircraft feel wind and bumps much more than airliners
   windSens = Math.min(2.2, Math.max(0.45, 13 / (ac.base.spec?.span || ac.span || 12)));
   plane.build(ac);
+  effects.configure(ac, plane);
   plane.visible = phase !== 'menu' ? camMode === 'chase' : true;
   course.radius = Math.max(45, ac.span * 1.6);
   topSpeed = statsOf(ac.phys).topKmh / 3.6;
@@ -255,7 +287,9 @@ const menu = initMenu({
 setAircraft(menu.getAircraft());
 setPreviewPlace(menu.getPlace());
 
+let flightRun = 0;   // a newer start, or the menu, cancels one that is still loading
 async function startFlight() {
+  const run = ++flightRun, stale = () => run !== flightRun;
   sound.start();
   menu.closeHangar(false);
   setAircraft(menu.getAircraft());
@@ -270,6 +304,7 @@ async function startFlight() {
       if (ap) { const ends = runwayEnds(ap); prefs.pick.airport = airportPlace(ap, ends.find(e => e.id === launch.rwy) || ends[0]); prefs.pick.cat = 'airport'; place = menu.getPlace(); }
     } catch { /* stay at the chosen place */ }
     launch.ap = null;
+    if (stale()) return;
   }
   if (place.kind !== 'airport' && (gameMode === 'takeoff' || gameMode === 'landing')) {
     try {
@@ -277,13 +312,16 @@ async function startFlight() {
       const [ap] = nearestAirports(place.lat, place.lon, 1);
       if (ap) place = airportPlace(ap, runwayEnds(ap)[0]);
     } catch { gameMode = 'free'; }
+    if (stale()) return;
   }
   asyncGround = { h: undefined, busy: false, last: 0 };
   let st;
   if (place.kind === 'airport' && gameMode !== 'rings') {
     const rwy = place.airport.rwy;
-    mission = new Mission(viewer, gameMode === 'free' ? 'ground' : gameMode, rwy, ac.phys);
+    const m = new Mission(viewer, gameMode === 'free' ? 'ground' : gameMode, rwy, ac.phys);
     const [g0, g1] = await Promise.all([terrainHeight(rwy.lat, rwy.lon), terrainHeight(rwy.endLat, rwy.endLon)]);
+    if (stale()) return;
+    mission = m;
     const e0 = g0 ?? (mapMode === 'lite' ? 0 : rwy.elev), e1 = g1 ?? (mapMode === 'lite' ? 0 : rwy.endElev);
     mission.addLights(e0, e1);
     st = mission.start();
@@ -301,6 +339,7 @@ async function startFlight() {
     st.alt += ac.startBonusAlt;
     state = createFlight(st, ac.phys);
     const g = await terrainHeight(st.lat, st.lon);
+    if (stale()) return;
     if (g !== undefined) {
       state.h = Math.max(state.h, g + 300 + ac.startBonusAlt);
       state.ground = g;
@@ -309,7 +348,8 @@ async function startFlight() {
   snapshot(state, prevSnap); snapshot(state, curSnap);
   accumulator = 0;
   camPos = null; // hard cut, no camera slingshot after respawn
-  feel.reset();
+  feel.reset(); head.reset();
+  effects.clearTrail();
   minimap.forget();
   plane.gear = gearCtl.target = gearCtl.announced = state.onGround || mission?.type === 'landing' ? 1 : 0;
   gearCtl.manualUntil = mission?.type === 'landing' ? performance.now() + 15 * 60e3 : 0; // gear stays down on the approach
@@ -321,7 +361,7 @@ async function startFlight() {
   if (mission) toast(t({ ground: 'missGround', takeoff: 'missTakeoffGo', landing: 'missLandingGo' }[mission.type], { r: mission.rwy.id }), 3500);
   if (gameMode === 'rings') {
     await course.build(state, RING_COUNT, mapMode !== 'lite');
-    courseStart = performance.now();
+    if (stale()) return;
     courseTime = 0;
     toast(t('ringGo'));
   }
@@ -329,11 +369,44 @@ async function startFlight() {
   sky.setMode(prefs.tod, st.lon, st.lat, prefs.tspeed);
   weather.refresh(st.lat, st.lon, true);
   updateWxLabel();
+  setPhase('loading');
+  await worldReady(stale);
+  if (stale()) return;
+  input.clearEdges();
+  if (gameMode === 'rings') courseStart = performance.now();
   setPhase('flying');
+}
+
+/** Hold the flight behind a cover until the land below (and the 3D cockpit, if in use) can be seen; 15 s at most. */
+async function worldReady(stale) {
+  const cover = $('loading'), bar = $('loadBar'), began = performance.now(), sleep = ms => new Promise(r => setTimeout(r, ms));
+  // how fine the land in view has become; level 12 has roads and fields
+  const land = () => (mapMode === 'google' ? 1 : Math.min(1, (scene.globe._surface?._tilesToRender || []).reduce((m, q) => Math.max(m, q.level), 0) / 12));
+  const pit = () => camMode !== 'cockpit' || !cockpit3d.enabled || !cockpit3d.spec || cockpit3d.shown || cockpit3d.failed.has(cockpit3d.spec.url);
+  await sleep(120);
+  if (stale() || (land() >= 1 && pit())) return;
+  bar.style.width = '0'; cover.classList.remove('done'); cover.hidden = false;
+  $('loadPlace').textContent = place.name; $('loadText').textContent = t('loadingWorld'); bar.parentElement.setAttribute('aria-label', t('loadingWorld'));
+  let calm = 0;
+  while (performance.now() - began < 15000 && calm < 3 && !stale()) {
+    const l = land(), ok = l >= 1 && pit();
+    const pct = Math.round(l * 85 + (ok ? 15 : 0));
+    bar.style.width = `${pct}%`; bar.parentElement.setAttribute('aria-valuenow', pct);
+    calm = ok ? calm + 1 : 0;
+    await sleep(150);
+  }
+}
+
+function liftCover() {
+  const cover = $('loading');
+  cover.classList.add('done');
+  setTimeout(() => { if (cover.classList.contains('done')) cover.hidden = true; }, 750);
 }
 
 function setPhase(p) {
   phase = p;
+  if (p !== 'loading') liftCover();
+  if (p === 'menu') { flightRun++; world.setGlass(false, 0); viewer.camera.frustum.near = 1; }
   if (p !== 'flying') { warnings.reset(); warnLabel = ''; }
   $('menu').hidden = !(p === 'menu' || p === 'paused');
   $('resumeBtn').hidden = p !== 'paused';
@@ -404,16 +477,16 @@ function updateCamera(M, dt, fx) {
   const d = ac.cam.dist;
   if (camMode !== 'chase') {
     const [cx, cz] = ac.cam.cockpit;
-    const eye = Cesium.Matrix4.multiplyByPoint(M, C3.fromElements(cx, 0, cz, tmp.off), tmp.a);
+    const eye = Cesium.Matrix4.multiplyByPoint(M, C3.fromElements(cx + (in3d ? head.x : 0), in3d ? head.y : 0, cz + (in3d ? head.z : 0), tmp.off), tmp.a);
     const ahead = Cesium.Matrix4.multiplyByPoint(M, AHEAD, tmp.b);
     C3.normalize(C3.subtract(ahead, eye, tmp.dir), tmp.dir);
     C3.normalize(Cesium.Matrix4.multiplyByPointAsVector(M, BODY_UP, tmp.up), tmp.up);
     cam.setView({ destination: eye, orientation: { direction: tmp.dir, up: tmp.up } });
-    if (in3d) cam.lookDown(COCKPIT_LOOK_DOWN);
+    if (in3d) { cam.lookRight(head.look); cam.lookDown(COCKPIT_LOOK_DOWN); }
     applyShake(cam, fx);
     return;
   }
-  const dd = d * fx.distScale;
+  const dd = d * 0.7 * fx.distScale;
   const desired = Cesium.Matrix4.multiplyByPoint(M, C3.fromElements(-dd, 0, dd * 0.25, tmp.off), tmp.a);
   if (!camPos || dt <= 0) camPos = C3.clone(desired, camPos || new C3());
   else C3.lerp(camPos, desired, 1 - Math.exp(-7 * dt), camPos); // frame-rate independent smoothing
@@ -428,12 +501,15 @@ function updateCamera(M, dt, fx) {
   applyShake(cam, fx);
 }
 
+const drawSnapHead = () => ({ heading: drawSnap.heading, pitch: drawSnap.pitch, roll: drawSnap.roll, speed: state.speed });
+
 function applyShake(cam, fx) {
   if (fx.yaw) cam.lookRight(fx.yaw);
   if (fx.pitch) cam.lookUp(fx.pitch);
   if (fx.roll) cam.twistRight(fx.roll);
 }
 
+const MENU_STATE = { throttle: 0.6, speed: 0, heading: 0, h: 0 };
 function menuPreview(dt) {
   if (!preview.start || !ac) return;
   const st = preview.start;
@@ -626,12 +702,17 @@ function skyFrame(dt) {
   const p = skyPoint();
   if (!p) return;
   if ((skyTick++ % 10) === 0) {
-    dark = sky.update(p.lon, p.lat, weather.now.live ? weather.now.cloud * (weather.aboveDeck ? 0.1 : 1) : 0); // clear sun above the overcast
+    dark = sky.update(p.lon, p.lat, weather.now.live ? weather.now.cloud * (weather.aboveDeck ? 0.1 : 1) : 0, world.atmosphere.volumetric); // clear sun above the overcast
     document.body.classList.toggle('is-night', dark > 0.6);
   }
   if ((skyTick % 600) === 0 && phase === 'flying') weather.refresh(p.lat, p.lon);
   weather.frame(dt, p.lon, p.lat, p.h, p.hdg, p.v, p.g, dark, phase === 'flying' && camMode !== 'nose');
   if ((skyTick % 15) === 0) updateClockWind(p);
+}
+// after the camera is placed for this frame, so the sky lines up with the picture
+function worldFrame(dt) {
+  const p = skyPoint();
+  if (p) world.update(dt, p, sky.elev, dark, phase === 'flying');
 }
 // HUD: local time at the place, and the wind relative to the nose (arrow shows where it blows to)
 const hClock = $('hClock'), hWind = $('hWind'), hWindArrow = $('hWindArrow'), hWindTxt = $('hWindTxt');
@@ -651,6 +732,7 @@ function applySkyPrefs() {
   weather.setManualWind(prefs.windMan ? prefs.windKmh : NaN, prefs.windDir);
   updateWxLabel();
   traffic.setMode(prefs.traffic, prefs.trafficProxy);
+  if (world.quality.mode !== prefs.quality) world.setQuality(prefs.quality);
 }
 
 scene.preUpdate.addEventListener(() => {
@@ -678,22 +760,24 @@ scene.preUpdate.addEventListener(() => {
   }
   skyFrame(dt);
 
-  if (phase === 'menu') { feel.draw(dt, 0, 0, false); menuPreview(dt); sound.update(0, 0, false, 'prop'); return; }
+  if (phase === 'menu') { feel.draw(dt, 0, 0, false); menuPreview(dt); effects.update(dt, plane.matrix, MENU_STATE, ac, dark, true); worldFrame(dt); sound.update(0, 0, false, 'prop'); return; }
 
   if (phase === 'crashed' || phase === 'finished') {
     feel.draw(dt, 0, 0, false);
+    worldFrame(dt);
     if (input.consume('restart')) startFlight();
     if (input.consume('pause')) setPhase('menu');
     sound.update(0, 0, false, ac.phys.engine);
     return;
   }
   if (phase === 'paused') {
+    worldFrame(dt);
     if (input.consume('pause')) setPhase('flying');
     sound.update(0, 0, false, ac.phys.engine);
     return;
   }
 
-  if (input.consume('pause')) { setPhase('paused'); return; }
+  if (input.consume('pause')) { setPhase(phase === 'loading' ? 'menu' : 'paused'); return; }
   if (input.consume('cockpit3d')) {
     prefs.cockpit3d = !prefs.cockpit3d; savePrefs();
     cockpit3d.enabled = prefs.cockpit3d;
@@ -715,7 +799,7 @@ scene.preUpdate.addEventListener(() => {
     toast(t({ chase: 'camChase', cockpit: 'camCockpit', nose: 'camNose' }[camMode]), 1200);
   }
 
-  accumulator += dt;
+  accumulator = phase === 'loading' ? 0 : accumulator + dt;   // the aircraft waits while the world loads
   let steps = 0;
   while (accumulator >= FIXED_DT && steps < 24) {
     snapshot(state, prevSnap);
@@ -751,7 +835,11 @@ scene.preUpdate.addEventListener(() => {
   cockpit3d.update(M);
   const fxOn = !prefs.calm;
   const fx = feel.update(dt, state, topSpeed, fxOn, camMode);
+  head.update(dt, drawSnapHead(), fxOn);
   updateCamera(M, dt, fx);
+  effects.update(dt, M, { throttle: state.throttle, speed: state.speed, heading: state.heading, h: state.h }, ac, dark, camMode === 'chase');
+  worldFrame(dt);
+  cockpit3d.relight(M, head, world.light);
   feel.draw(dt, fx.sp01 || 0, feel.acc, fxOn && phase === 'flying');
   if (prefs.minimap && (hudTick % 3) === 0) {
     minimap.update(drawSnap.lat * 180 / Math.PI, drawSnap.lon * 180 / Math.PI, state.heading * 180 / Math.PI, state.agl, state.speed);
@@ -769,13 +857,17 @@ scene.preUpdate.addEventListener(() => {
       kind: falling ? (wn.kind === 'snow' ? 'snow' : 'rain') : weather.inCloud > 0.3 ? 'mist' : null,
       amount: Math.min(1, 0.3 + (wn.rain || 0.4) / 4) * (wn.kind === 'storm' ? 1.3 : 1), dark,
     };
+    world.setGlass(cockpit3d.shown, cockpit.wet.kind === 'rain' ? cockpit.wet.amount : 0);
     cockpit.wind = weather.windAt(state.agl);
     cockpit.gear = plane.gear;
     cockpit.traffic = prefs.traffic !== 'off' ? trafficRel : null;
     const nav = gameMode === 'rings' && course.active ? course.navInfo(state) : null;
-    if (cockpit3d.shown) screens3d.draw(M, cockpit3d.fix, view, input.axes, dt, nav, { gear: plane.gear, wind: cockpit.wind, traffic: cockpit.traffic });
-    else { screens3d.clear(); cockpit.draw(view, input.axes, dt, nav); }
-  } else screens3d.clear();
+    if (cockpit3d.shown) {
+      // an error in here would stop the renderer: fall back to the 2D panel instead
+      try { screens3d.draw(M, cockpit3d.fix, view, input.axes, dt, nav, { gear: plane.gear, wind: cockpit.wind, traffic: cockpit.traffic, dark, sun: world.light?.sun.y ?? 1 }); }
+      catch (e) { console.error('3D instruments failed, using the 2D panel', e); cockpit3d.enabled = false; applyCamView(); }
+    } else { screens3d.clear(); cockpit.draw(view, input.axes, dt, nav); }
+  } else { screens3d.clear(); world.setGlass(false, 0); }
   sound.update(state.throttle, state.speed, phase === 'flying', ac.phys.engine);
 
   if (state.crashed && phase === 'flying') onCrash(state.crashReason);
@@ -803,4 +895,4 @@ setupMap().then(() => {
   }
 });
 
-window.skyroam = { viewer, sky, weather, sound, get state() { return state; }, get aircraft() { return ac; }, get mission() { return mission; }, traffic, radar, warnings };
+window.skyroam = { viewer, world, input, get snap() { return drawSnap; }, sky, weather, sound, get state() { return state; }, get aircraft() { return ac; }, get mission() { return mission; }, traffic, radar, warnings };

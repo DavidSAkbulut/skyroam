@@ -43,6 +43,7 @@ play.html?fly=1&lat=41.04&lon=29.02&name=Istanbul&ac=a320neo&hdg=20&alt=700&cam=
 | `mode` | `free`, `rings`, `takeoff` or `landing` |
 | `traffic` | air traffic: `off`, `sim` (simulated) or `live` (needs your proxy, see below) |
 | `ap`, `rwy` | start at an airport (ICAO or IATA code, e.g. `LTFM` or `IST`) on a runway (e.g. `35L`); without `rwy` the longest runway is used |
+| `q` | graphics quality: `auto`, `low`, `medium`, `high` or `ultra` |
 | `fly=1` | skip the menu and take off at once (without it, the menu opens with these choices selected) |
 
 Values are checked and only change where you start; the address bar is cleaned after loading.
@@ -51,7 +52,13 @@ Values are checked and only change where you start; the address bar is cleaned a
 
 ## Features / Özellikler
 
-- **Real world** via [CesiumJS](https://cesium.com/platform/cesiumjs/): satellite imagery, real terrain and 3D buildings
+- **Real world** via [CesiumJS](https://cesium.com/platform/cesiumjs/): satellite imagery, real terrain and 3D buildings, with no token or account
+  - **Terrain and sea**: real mountains and valleys, runways levelled so take-offs are smooth, waves and sun glitter on the water
+  - **Cities**: OpenStreetMap buildings with façades, hip roofs, domes and minarets, windows that light up at night, and suspension bridges over the Bosphorus, the Dardanelles and the Golden Gate
+  - **Sky**: volumetric clouds that cast shadows on the ground, haze and sun glare
+  - **Aircraft effects**: afterburner, navigation lights and strobes, contrails and wing vapour
+  - **Graphics quality** in Settings: auto (adapts to your frame rate), low, medium, high or ultra
+  - **Gerçek dünya**: anahtar ve hesap gerekmeden gerçek dağlar, 3B şehirler, hacimsel bulutlar ve gölgeleri, dalgalı deniz, gece yanan pencereler. Grafik kalitesi Ayarlar'dan seçilir.
 - **108 real-world aircraft** in four groups (commercial 27, civil 25, military 32, historic 24): A320neo, 737 MAX, 777, 787, A380, Concorde, Cessna 172, Cessna 182, Cirrus SR22, ASK 21 glider, F-16, F-35, F-14, F-4 Phantom, F-117, MiG-23, Eurofighter, KAAN, Hürjet, Hürkuş, Bayraktar TB2, Akıncı, B-2, C-130J, Wright Flyer, Fokker Dr.I, Spitfire, P-51, DC-3, Vecihi K-VI, Nu.D.36 and many more
   - Each model is generated from the type's real dimensions and layout: smooth lofted fuselage, tapered and swept wings, T-tails, twin tails, canards, deltas, biplanes and triplanes, engine nacelles and propellers, canopies, cabin windows, winglets and livery
   - Each flight model comes from the type's real top and stall speeds and handling class (supersonic speeds are compressed so the map can keep up)
@@ -96,6 +103,11 @@ Values are checked and only change where you start; the address bar is cleaned a
   - turboprops, business jets and early airliners: King Air 350
   - light single-engine planes: Cessna 182 (G1000)
   - gliders, UAVs and open cockpits keep the 2D panel
+  - **real light inside**: sunlight falls through the canopy and moves across the panel as you turn, the frame casts shade, and the panel lettering lights up at night
+  - **canopy glass**: a faint tint and scratches against the sun, and raindrops that run back with speed
+  - **sharp panels**: the F-16 and F/A-18 key panels and the display frames are drawn at screen resolution, so their lettering is readable
+  - small head movements with turns and g (off with reduced motion)
+  - **Kokpitlerde gerçek ışık**: güneş kanopiden içeri vurur ve dönüşlerde panelde gezer, gece yazılar ışıklanır; camda yağmur damlaları akar, tuş panelleri ve ekran çerçeveleri net çizilir
   - **live screens**: the displays and gauges of every 3D cockpit show the flight as it happens: PFD (attitude, speed, altitude tapes), navigation display (compass, traffic, wind), engine and systems pages (N1/EGT, fuel, gear, G), HUD symbology on the combiner, UFC text and round gauges (airspeed, attitude, altimeter, heading, vertical speed, turn)
   - **Su-57**: its own cockpit, built on the F/A-18C cockpit after photos of the real one: frameless canopy, light blue-grey panels and a wide round HUD
   - the view widens a little and looks slightly down so the panel is in sight
@@ -116,16 +128,14 @@ Values are checked and only change where you start; the address bar is cleaned a
   - **Canlı hava durumu**: gerçek bulut örtüsünden bulutlar, görüş mesafesinden pus, yağmur ya da kar, fırtınada şimşek. Gökyüzü tamamen kapalıysa bulut tabakasının içinden geçip güneşli bulut denizinin üstüne çıkabilirsin. Bulunduğun yükseklikteki gerçek rüzgâr uçağı sürükler, hamle ve fırtına türbülans yapar, hafif uçaklar daha çok etkilenir; ekrandaki ok rüzgârın burnuna göre yönünü gösterir.
 - Turkish and English UI
 
-## Map modes and your Cesium ion token
+## Map modes and the optional Cesium ion token
 
-On first launch the game shows a short **Cesium setup screen** with the warnings below. You can paste a token or **skip** and play in Lite mode.
-
-The game **never ships with a token**. Each player adds their own free one:
+The game needs no token. You can add your own free Cesium ion token in **Settings** to use Cesium's own terrain and buildings instead. The game **never ships with a token**.
 
 | Mode | What you get | Needs |
 |---|---|---|
-| **Lite** | Satellite imagery on a flat globe | Nothing |
-| **3D** | Real terrain (mountains, valleys) + OSM 3D buildings | Free Cesium ion token |
+| **Open world** (default) | Satellite imagery, real terrain, OpenStreetMap buildings | Nothing |
+| **3D** | Cesium World Terrain + Cesium OSM Buildings | Free Cesium ion token |
 | **3D photorealistic** (experimental) | Google Photorealistic 3D Tiles | Cesium ion token with access to that asset |
 
 How to get a token:
@@ -133,7 +143,7 @@ How to get a token:
 1. Create a free account at [ion.cesium.com](https://ion.cesium.com/signup).
 2. **Access Tokens → Create token**, tick only the **`assets:read`** scope. Don't use your Default Token.
 3. Optionally restrict it to your site under **Allowed URLs**.
-4. Paste it on the welcome screen, or later under **Settings**.
+4. Paste it under **Settings**.
 
 The token is stored only in the player's browser (`localStorage`, or `sessionStorage` if "remember" is off) and is only sent to Cesium's servers. Treat it like a password: don't share it or show it in screenshots.
 
@@ -150,6 +160,7 @@ The proxy only answers `GET /v2/point/{lat}/{lon}/{nm}` (at most 100 nm), only f
 
 ## Privacy
 
+- The world loads as map tiles for the area you fly over: satellite images from Esri, elevation from AWS Terrain Tiles and buildings from OpenFreeMap. The CesiumJS and earcut libraries come from jsDelivr.
 - City search sends only the typed place name to the [Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api).
 - "Take off from where I am" uses the browser's location permission; the position stays in the browser.
 - The minimap loads map tiles from tile.openstreetmap.org. About every 20 seconds, and only after you have moved a few kilometres, it sends your rounded position to [Nominatim](https://nominatim.org/) to show the place name. This follows the [OSM tile](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) usage policies.
@@ -206,6 +217,7 @@ site/world.css    website styles (site/tokens.css, site/base.css underneath)
 play.html         the game: welcome screen, menu (flight / aircraft / settings), HUD
 style.css         game UI and HUD styles
 js/main.js        viewer, map modes, game loop, camera, HUD, launch links
+js/world/         the open world: terrain, buildings, bridges, sea, volumetric clouds, light, aircraft effects, quality presets
 js/sky.js         day and night: sun lighting, time of day, stars, city and street lights
 js/weather.js     weather (live from Open-Meteo or picked): clouds, overcast deck, haze, rain, snow, wind, turbulence
 js/airports.js    airport list loader, search, nearest airports, runway geometry
@@ -215,6 +227,8 @@ js/menu.js        menu tabs, place picker + search + coordinates, aircraft grid,
 js/cockpit.js     cockpit interiors on a canvas overlay (GA, glass, fighter, glider), rain on the windscreen
 js/cockpit3d.js   3D cockpit model around the camera in cockpit view, placed on the aircraft's eye point
 js/screens3d.js   live screens of the 3D cockpits: instruments drawn into each display, projected every frame
+js/panels3d.js    sharp key panels and display frames drawn over the 3D cockpits
+js/head.js        small head movements in the cockpit
 js/models3d.js    real 3D models: attributions, shared cockpits, which cockpit each aircraft gets, live display positions
 js/fleet.js       108 real aircraft: dimensions, wing/tail/engine layout, speeds, livery
 js/fleetgen.js    turns a fleet entry into a 3D model (lofted meshes) and a flight model
@@ -232,6 +246,7 @@ js/audio.js       WebAudio: recorded loops + synthesiser, chime, crash, gear
 js/storage.js     safe localStorage helpers, token storage
 js/i18n.js        Turkish / English strings
 sounds/           Pixabay sound effects (see credits)
+tests/            unit tests (node --test "tests/*.test.mjs")
 tools/traffic-proxy.js  Cloudflare Worker for live air traffic (each player runs their own)
 tools/models/     scripts that turn Sketchfab .glb downloads into SkyRoam models and cockpits
 data/airports.json  airports and runways (OurAirports, public domain), loaded only when needed
@@ -253,7 +268,10 @@ Adding an aircraft: add an entry to `FLEET` in `js/fleet.js`. The model and the 
 
 - [CesiumJS](https://github.com/CesiumGS/cesium) (Apache-2.0), loaded from jsDelivr
 - 3D mode: Cesium World Terrain, Bing Maps imagery and Cesium OSM Buildings via Cesium ion (© OpenStreetMap contributors)
-- Lite mode: Esri World Imagery tiles (© Esri, Maxar, Earthstar Geographics). Check [Esri's terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) before heavy or commercial use.
+- Elevation: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, by Mapzen, from SRTM, GMTED2010, ETOPO1, 3DEP and other public sources ([attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md))
+- Buildings: [OpenFreeMap](https://openfreemap.org/) vector tiles, © [OpenMapTiles](https://openmaptiles.org/), data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL)
+- [earcut](https://github.com/mapbox/earcut) (ISC), loaded from jsDelivr
+- Open world: Esri World Imagery tiles (© Esri, Maxar, Earthstar Geographics). Check [Esri's terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) before heavy or commercial use.
 - City search: [Open-Meteo Geocoding API](https://open-meteo.com/) (data from GeoNames, CC BY 4.0)
 - Weather: [Open-Meteo Forecast API](https://open-meteo.com/) (CC BY 4.0)
 - Airports and runways: [OurAirports](https://ourairports.com/data/) (public domain)

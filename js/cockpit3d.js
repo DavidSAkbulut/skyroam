@@ -3,6 +3,7 @@
 // the aircraft's eye (ac.cam.cockpit), so it moves rigidly with the aircraft. The model loads the first
 // time the cockpit view is used; until then (and for aircraft without one) the 2D panel shows.
 import { cockpitFor, creditFor } from './models3d.js';
+import { PitLight, sharpenTextures } from './world/pit-light.js';
 
 export class Cockpit3D {
   constructor(scene) {
@@ -11,6 +12,7 @@ export class Cockpit3D {
     this.models = new Map();   // url -> Promise<Cesium.Model | null>
     this.model = null;         // the model shown for the current aircraft (once loaded)
     this.fix = new Cesium.Matrix4();
+    this.pit = new PitLight();
     this._active = false;
     this.enabled = true;
     this.onReady = null;
@@ -29,6 +31,8 @@ export class Cockpit3D {
     Cesium.Matrix4.fromTranslation(new Cesium.Cartesian3(cx - ez, -ex, cz - ey), this.fix);
     if (this._active) this.load();
   }
+
+  failed = new Set();   // cockpits that could not be loaded: the 2D panel stays
 
   /** True once the 3D cockpit is on screen (so the 2D panel can step aside). */
   get shown() { return !!(this._active && this.enabled && this.model); }
@@ -49,6 +53,7 @@ export class Cockpit3D {
       const credit = creditFor(spec.url);
       this.models.set(spec.url, Cesium.Model.fromGltfAsync({
         url: spec.url,
+        customShader: this.pit.shaderFor(spec.url), environmentMapOptions: { enabled: false },
         credit: credit ? new Cesium.Credit(credit, false) : undefined,
         // shown (at the Earth's centre, out of sight) so it finishes loading; it is only used once ready
         show: true,
@@ -60,9 +65,11 @@ export class Cockpit3D {
     }
     this.models.get(spec.url).then(m => {
       if (this._loading === spec) this._loading = null;
-      if (!m) return;
+      if (!m) { this.failed.add(spec.url); this.models.delete(spec.url); return; }   // tried again on the next flight
+      this.failed.delete(spec.url);
       if (this.spec !== spec) { if (m !== this.model) m.show = false; return; }
       this.model = m;
+      sharpenTextures(m);
       this.sync();
       if (this.onReady) this.onReady();
     });
@@ -72,5 +79,10 @@ export class Cockpit3D {
   update(M) {
     if (!this.shown) return;
     Cesium.Matrix4.multiply(M, this.fix, this.model.modelMatrix);
+  }
+
+  /** After the camera is placed: the light in the cockpit. head: { x, y, z } metres from the eye point. */
+  relight(M, head, light) {
+    if (this.shown && light) this.pit.update(this.pit.shaderFor(this.spec.url), M, this.scene.camera.viewMatrix, head, light);
   }
 }

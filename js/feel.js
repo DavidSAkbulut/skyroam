@@ -91,7 +91,7 @@ export class Feel {
       const r0 = L.r * R, len = R * (0.03 + 0.12 * strength) * L.r;
       const ca = Math.cos(L.a), sa = Math.sin(L.a);
       const fade = clamp((L.r - 0.25) / 0.35, 0, 1);
-      g.strokeStyle = `rgba(255,255,255,${(0.32 * strength * fade).toFixed(3)})`;
+      g.strokeStyle = `rgba(255,255,255,${(0.11 * strength * fade).toFixed(3)})`;
       g.lineWidth = L.w;
       g.beginPath(); g.moveTo(cx + ca * r0, cy + sa * r0); g.lineTo(cx + ca * (r0 + len), cy + sa * (r0 + len)); g.stroke();
     }
