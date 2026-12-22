@@ -103,6 +103,21 @@ export function ufcHornet(g, w, h, lit, d) {
   for (const [x, y] of [[0.03, 0.06], [0.97, 0.06]]) screw(g, X(x), Y(y), w * 0.010, lit);
 }
 
+/** Up-front panel of the Hürjet and the Hürkuş: a live window between mode keys, over a row of radio keys and knobs. */
+export function ufcp(g, w, h, lit, d, drawWindow) {
+  plate(g, w, h, lit, 34, w * 0.025);
+  const c = ink(lit), X = v => v * w, Y = v => v * h, S = w * 0.036;
+  const put = (s, x, y, kw = 0.125, kh = 0.135) => { key(g, X(x) - X(kw) / 2, Y(y) - Y(kh) / 2, X(kw), Y(kh), lit, 60); label(g, s, X(x), Y(y), s.length > 3 ? S * 0.92 : S * 1.08, c); };
+  ['A/A', 'A/G', 'NAV'].forEach((s, i) => put(s, 0.105, 0.135 + i * 0.175));
+  ['ENT', 'CLR', 'MENU'].forEach((s, i) => put(s, 0.895, 0.135 + i * 0.175));
+  box(g, X(0.195), Y(0.05), X(0.61), Y(0.52), w * 0.012, shade(14, lit), shade(74, lit));
+  g.save(); g.translate(X(0.212), Y(0.075)); g.beginPath(); g.rect(0, 0, X(0.576), Y(0.47)); g.clip(); drawWindow(g, X(0.576), Y(0.47), d); g.restore();
+  ['COM1', 'COM2', 'IFF', 'TCN', 'ILS', 'DL'].forEach((s, i) => put(s, 0.105 + i * 0.158, 0.675, 0.132, 0.13));
+  [['BRT', 0.13], ['CONT', 0.36], ['VOL', 0.64], ['SYM', 0.87]].forEach(([s, x]) => { knob(g, X(x), Y(0.86), w * 0.036, lit); label(g, s, X(x) + w * 0.078, Y(0.86), S * 0.72, c); });
+  knob(g, X(0.5), Y(0.86), w * 0.018, lit); box(g, X(0.492), Y(0.80), w * 0.016, h * 0.06, w * 0.008, shade(200, lit));
+  for (const [x, y] of [[0.02, 0.035], [0.98, 0.035], [0.02, 0.965], [0.98, 0.965]]) screw(g, X(x), Y(y), w * 0.011, lit);
+}
+
 /** The frame around a display with five push buttons on each side. The glass is 0,0 – w,h; edge: how far the
  *  frame reaches past it, as [left, top, right, bottom] fractions. */
 export function bezel(g, w, h, lit, [l, t, r, b]) {

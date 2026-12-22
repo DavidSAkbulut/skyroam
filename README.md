@@ -96,7 +96,7 @@ Values are checked and only change where you start; the address bar is cleaned a
   - the static parts are drawn once and cached, so the detailed cockpits cost no frame rate
   - **Rain and snow on the windscreen**: drops bead on the glass and the airstream pushes them up and out at speed; snowflakes stick and melt; flying through cloud mists the glass
   - minimal panel with variometer and a yaw string (glider)
-- **3D cockpits**: in the cockpit view you sit inside a real 3D cockpit model that moves with the aircraft. 11 types use their own interior (F-16, F-15, F-35, F/A-18C, F-14, F-4E, F-117, MiG-23, C-17, King Air, Cessna 182); every other aircraft gets the shared cockpit of its class:
+- **3D cockpits**: in the cockpit view you sit inside a real 3D cockpit model that moves with the aircraft. 14 types use their own interior (KAAN, Hürjet, Hürkuş, F-16, F-15, F-35, F/A-18C, F-14, F-4E, F-117, MiG-23, C-17, King Air, Cessna 182); every other aircraft gets the shared cockpit of its class:
   - jet fighters and modern trainers: F/A-18C Hornet
   - piston fighters and aerobatic planes before the jet age: Spitfire
   - airliners and large transports: C-17 flight deck
@@ -109,6 +109,7 @@ Values are checked and only change where you start; the address bar is cleaned a
   - small head movements with turns and g (off with reduced motion)
   - **Kokpitlerde gerçek ışık**: güneş kanopiden içeri vurur ve dönüşlerde panelde gezer, gece yazılar ışıklanır; camda yağmur damlaları akar, tuş panelleri ve ekran çerçeveleri net çizilir
   - **live screens**: the displays and gauges of every 3D cockpit show the flight as it happens: PFD (attitude, speed, altitude tapes), navigation display (compass, traffic, wind), engine and systems pages (N1/EGT, fuel, gear, G), HUD symbology on the combiner, UFC text and round gauges (airspeed, attitude, altimeter, heading, vertical speed, turn)
+  - **KAAN, Hürjet, Hürkuş**: built for SkyRoam in Blender after public photos. KAAN: one panoramic touch display with twelve live pages, no HUD (the helmet shows it), side stick. Hürjet: wide display under an up-front panel and a HUD. Hürkuş: three tall displays side by side. Details the photos do not show are guesses, KAAN's most of all
   - **Su-57**: its own cockpit, built on the F/A-18C cockpit after photos of the real one: frameless canopy, light blue-grey panels and a wide round HUD
   - the view widens a little and looks slightly down so the panel is in sight
   - the cockpit loads the first time you use the cockpit view (the 2D panel shows meanwhile); the normal HUD stays on screen. `K` switches between the 3D cockpit and the 2D instrument panel
@@ -231,6 +232,8 @@ js/cockpit3d.js   3D cockpit model around the camera in cockpit view, placed on 
 js/screens3d.js   live screens of the 3D cockpits: instruments drawn into each display, projected every frame
 sw.js             service worker: stores the game's own files and the engine, never map data (raise CACHE to clear old copies)
 js/install.js     the menu's install button
+js/displays3d.js  pages of the Hürjet and Hürkuş displays
+js/kaan-display.js pages of KAAN's panoramic display
 js/panels3d.js    sharp key panels and display frames drawn over the 3D cockpits
 js/head.js        small head movements in the cockpit
 js/models3d.js    real 3D models: attributions, shared cockpits, which cockpit each aircraft gets, live display positions
@@ -252,7 +255,8 @@ js/i18n.js        Turkish / English strings
 sounds/           Pixabay sound effects (see credits)
 tests/            unit tests (node --test "tests/*.test.mjs")
 tools/traffic-proxy.js  Cloudflare Worker for live air traffic (each player runs their own)
-tools/models/     scripts that turn Sketchfab .glb downloads into SkyRoam models and cockpits
+tools/models/     scripts that turn Sketchfab .glb downloads into SkyRoam models and cockpits;
+                  cockpits_tr.mjs builds the KAAN, Hürjet and Hürkuş cockpits in Blender
 data/airports.json  airports and runways (OurAirports, public domain), loaded only when needed
 models/           real .glb models that replace the generated one (see credits for their licences)
 models/cockpits/  cockpit sections cut from those models (glass removed), shared by aircraft class or per type
@@ -282,7 +286,7 @@ Adding an aircraft: add an entry to `FLEET` in `js/fleet.js`. The model and the 
 - Live air traffic: [adsb.lol](https://adsb.lol/) (ODbL), only when you set up your own proxy
 - City lights (game and website): [NASA Black Marble](https://earthobservatory.nasa.gov/features/NightLights) via NASA GIBS (public domain)
 - Minimap: map tiles and place names © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL), via tile.openstreetmap.org and Nominatim
-- Aircraft models are generated in code from public dimensions for this project. They are simplified likenesses, not official models. The Hürjet `.glb` was built for SkyRoam in Blender from public views and dimensions; it is an approximation, not TUSAŞ's CAD model. Aircraft names are their makers' trademarks and are used only to identify the types.
+- Aircraft models are generated in code from public dimensions for this project. They are simplified likenesses, not official models. The Hürjet `.glb` was built for SkyRoam in Blender from public views and dimensions; it is an approximation, not TUSAŞ's CAD model. The same goes for the KAAN, Hürjet and Hürkuş cockpits (`tools/models/cockpits_tr.py`); they are the project's own work and contain no parts of other models. Aircraft names are their makers' trademarks and are used only to identify the types.
 - 3D aircraft and cockpit models from [Sketchfab](https://sketchfab.com/), used under their Creative Commons licences. They were modified for SkyRoam: scaled to the real size, turned to face forward, simplified, textures compressed, cockpit sections cut out and glass removed. The `.glb` files in `models/` keep their own licences, which differ from the rest of this project; files under CC BY-NC-SA may not be used commercially and changes to them must be shared under the same licence. The attribution also shows in the in-game credit list (Data attribution) while a model is on screen.
   - `kaan.glb`: "KAAN - Milli Muharip Uçak - KAAN 3D MODEL" by [Özcan Özaltın](https://sketchfab.com/ozcan_36), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/kaan-milli-muharip-ucak-kaan-3d-model-43fd80d277bf40aea2cac1cc4d9de46e))
   - `f-16c.glb`: "F-16CM PoBIT with AGM-88 HARM" by [Jeyhun1985](https://sketchfab.com/Jeyhun1985), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/f-16cm-pobit-with-agm-88-harm-292fa2445c4d4009b346157da7ded2da))
@@ -300,7 +304,7 @@ Adding an aircraft: add an entry to `FLEET` in `js/fleet.js`. The model and the 
     - `c-17.glb`, `cockpits/airliner.glb`: "C-17A Globemaster III Cockpit" ([source](https://sketchfab.com/3d-models/c-17a-globemaster-iii-cockpit-b89765a71c334eaab52c52b708d0c295))
     - `king-air-350.glb`, `cockpits/turboprop.glb`: "KA350 King Air Flight Deck" ([source](https://sketchfab.com/3d-models/ka350-king-air-flight-deck-380f971d24ba488e993f6cc177fc5732))
     - `cessna-182.glb`, `cockpits/ga.glb`: "Cessna 182 Skylane" ([source](https://sketchfab.com/3d-models/cessna-182-skylane-2dde31b1aa8f484f96bb7ee9d9c5ad26))
-  - the other files in `models/cockpits/` are cut from the model of the same name above; `cockpits/su-57.glb` is the F/A-18C cockpit restyled
+  - `cockpits/kaan.glb`, `hurjet.glb` and `hurkus.glb` are SkyRoam's own; the other files in `models/cockpits/` are cut from the model of the same name above; `cockpits/su-57.glb` is the F/A-18C cockpit restyled
 - Sounds from [Pixabay](https://pixabay.com/sound-effects/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/):
   - `prop.mp3`: "Propeller.wav" by freesound_community
   - `jet.mp3`: "Jet Engine" by freesound_community

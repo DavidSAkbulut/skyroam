@@ -840,6 +840,7 @@ scene.preUpdate.addEventListener(() => {
   updateCamera(M, dt, fx);
   effects.update(dt, M, { throttle: state.throttle, speed: state.speed, heading: state.heading, h: state.h }, ac, dark, camMode === 'chase');
   worldFrame(dt);
+  cockpit3d.pit.plain = world.quality.level === 'low';
   cockpit3d.relight(M, head, world.light);
   feel.draw(dt, fx.sp01 || 0, feel.acc, fxOn && phase === 'flying');
   if (prefs.minimap && (hudTick % 3) === 0) {

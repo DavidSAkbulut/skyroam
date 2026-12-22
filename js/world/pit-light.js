@@ -43,14 +43,23 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
   mat3 toBody = transpose(mat3(u_fwd, u_left, u_up));
   vec3 N = toBody * n, V = toBody * v, L = toBody * normalize(czm_lightDirectionEC);
   float grain = pitNoise(p * 900.0), wear = pitNoise(p * 38.0);
-  N = normalize(N + (vec3(grain, pitNoise(p * 900.0 + 7.3), pitNoise(p * 900.0 + 13.1)) - 0.5) * 0.13);
+  N = normalize(N + (vec3(grain, pitNoise(p * 900.0 + 7.3), pitNoise(p * 900.0 + 13.1)) - 0.5) * 0.13 * u_grain);
   vec3 base = material.diffuse; float lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
   // magnified lettering is a grey ramp from paint to panel: make the step steep again
   float onPanel = smoothstep(0.22, 0.40, p.x) * smoothstep(0.12, -0.04, p.z - u_open.x);
   float step_ = lum + 0.55 * onPanel * (smoothstep(0.10, 0.42, lum) * 0.62 - lum) * smoothstep(0.03, 0.12, lum);
   base *= clamp(step_ / max(lum, 1e-3), 0.35, 1.9);
-  vec3 albedo = (base + 0.010) * (0.93 + 0.14 * grain) * (0.90 + 0.20 * wear);
+  vec3 albedo = (base + 0.010) * (1.0 + 0.14 * u_grain * (grain - 0.5)) * (0.90 + 0.20 * wear);
   vec3 f0 = max(material.specular, vec3(0.035)); float rough = clamp(material.roughness * 0.85 + 0.12 * (wear - 0.5), 0.24, 0.95);
+  if (u_worn > 0.0) {   // plain painted parts: scratches down to the metal, polished and greasy patches, dust in the grain
+    float patch_ = smoothstep(0.42, 0.74, pitNoise(p * 9.0) * 0.6 + wear * 0.4);
+    float streak = pitNoise(vec3(p.x * 40.0, p.y * 520.0, p.z * 90.0)) * pitNoise(vec3(p.x * 460.0, p.y * 34.0, p.z * 60.0));
+    float scratch = smoothstep(0.52, 0.74, streak) * (0.25 + patch_);
+    float chip = smoothstep(0.80, 0.90, pitNoise(p * 420.0)) * patch_ * patch_, dirt = pitNoise(p * 17.0 + 4.0) * (0.35 + 0.3 * wear);
+    float metal = clamp(scratch * 0.30 + chip * 0.28, 0.0, 0.5) * u_worn * (1.0 - smoothstep(0.10, 0.22, lum));
+    albedo = mix(albedo * (0.55 + 1.15 * dirt + 0.35 * patch_), vec3(0.12, 0.123, 0.127), metal);
+    f0 = mix(f0, vec3(0.42), metal); rough = clamp(mix(rough, 0.36, max(metal, patch_ * 0.65)), 0.24, 0.95);
+  }
   // how much sky this spot sees
   float depth = p.z - u_open.x, sky = mix(0.24, 1.0, smoothstep(-0.75, 0.05, depth));
   sky *= mix(0.30, 1.0, smoothstep(1.35, 0.60, p.x - max(depth, 0.0)));
@@ -91,6 +100,9 @@ void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
 // open: [sill height below the eye, half width, front edge ahead of the eye, roof above the eye (0: glass canopy)]
 const KINDS = {
   bubble:    { open: [-0.30, 0.46, 1.25, 0], bow: 0.95, centre: 0, legend: [0.35, 1.0, 0.55], flood: [0.05, 0.075, 0.06] },
+  kaan:      { open: [-0.25, 0.43, 1.30, 0], bow: 0.74, grain: 0.9, worn: 1, centre: 0, legend: [0.55, 0.95, 1.0], flood: [0.05, 0.065, 0.08] },
+  hurjet:    { open: [-0.25, 0.42, 1.30, 0], bow: 0.60, grain: 0.9, worn: 1, centre: 0, legend: [0.45, 1.0, 0.60], flood: [0.05, 0.07, 0.06] },
+  hurkus:    { open: [-0.24, 0.42, 1.35, 0], bow: 0.66, grain: 0.9, worn: 1, centre: 0, legend: [0.45, 1.0, 0.60], flood: [0.055, 0.075, 0.06] },
   warbird:   { open: [-0.22, 0.40, 1.00, 0], bow: 0.55, clear: true, centre: 0, legend: [0.75, 0.95, 0.50], flood: [0.10, 0.045, 0.03] },
   airliner:  { open: [-0.36, 1.15, 1.10, 0.55], bow: 0, centre: -0.55, legend: [1.0, 0.86, 0.62], flood: [0.09, 0.075, 0.055] },
   turboprop: { open: [-0.16, 0.80, 0.95, 0.38], bow: 0, centre: -0.38, legend: [1.0, 0.80, 0.52], flood: [0.09, 0.07, 0.05] },
@@ -116,6 +128,7 @@ export function pitKind(url) { return Object.keys(KINDS).find(k => url.endsWith(
 export class PitLight {
   constructor() {
     this.shaders = new Map();
+    this.plain = false;
     this._r = new Cesium.Matrix3(); this._m = new Cesium.Matrix3(); this._v = new Cesium.Matrix3();
     this._a = [0, 1, 2].map(() => new Cesium.Cartesian3());
   }
@@ -128,14 +141,16 @@ export class PitLight {
 
   _create(k) {
     const T = Cesium.UniformType, vec = (v = [0, 0, 0]) => ({ type: T.VEC3, value: new Cesium.Cartesian3(...v) }), num = value => ({ type: T.FLOAT, value });
-    return new Cesium.CustomShader({
+    const shader = new Cesium.CustomShader({
       uniforms: {
         u_fwd: vec([1, 0, 0]), u_left: vec([0, 1, 0]), u_up: vec([0, 0, 1]), u_head: vec(),
-        u_open: { type: T.VEC4, value: new Cesium.Cartesian4(...k.open) }, u_bow: num(k.bow), u_centre: num(k.centre), u_night: num(0), u_clear: num(k.clear ? 1 : 0),
+        u_open: { type: T.VEC4, value: new Cesium.Cartesian4(...k.open) }, u_bow: num(k.bow), u_centre: num(k.centre), u_night: num(0), u_clear: num(k.clear ? 1 : 0), u_grain: num(k.grain ?? 1), u_worn: num(k.worn ?? 0),
         u_sun: vec(), u_ambient: vec(), u_horizon: vec(), u_zenith: vec(), u_ground: vec(), u_legend: vec(k.legend), u_flood: vec(k.flood),
       },
       fragmentShaderText: FRAGMENT,
     });
+    shader.worn = k.worn ?? 0;
+    return shader;
   }
 
   /** M: body → world; view: the camera's view matrix; head: the head's offset from the eye point (body frame). */
@@ -149,5 +164,6 @@ export class PitLight {
     for (const k of ['sun', 'ambient', 'horizon', 'zenith']) shader.setUniform(`u_${k}`, light[k]);
     shader.setUniform('u_ground', light.bounce);
     shader.setUniform('u_night', light.dark);
+    if (shader.worn) shader.setUniform('u_worn', this.plain ? 0 : shader.worn);   // weak graphics cards skip the wear
   }
 }

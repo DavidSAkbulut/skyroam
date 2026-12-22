@@ -46,6 +46,10 @@ export const COCKPITS = {
 export const COCKPIT_BY_TYPE = {
   // the F/A-18C cockpit restyled as the Su-57's: frameless canopy, light blue-grey panels, round HUD
   'su-57': { url: 'models/cockpits/su-57.glb', eye: [0, 3.55, -5.0], kind: 'su57' },
+  // built for SkyRoam after public photos (tools/models/cockpits_tr.py)
+  kaan: { url: 'models/cockpits/kaan.glb', eye: [0, 0, 0] },
+  hurjet: { url: 'models/cockpits/hurjet.glb', eye: [0, 0, 0] },
+  hurkus: { url: 'models/cockpits/hurkus.glb', eye: [0, 0, 0] },
 };
 
 /** Live screens of each cockpit file: quads in the model frame (top-left, top-right, bottom-left corners as
@@ -53,6 +57,30 @@ export const COCKPIT_BY_TYPE = {
 // edge: the push-button frame drawn round a display, past the glass on the left, top, right and bottom
 const HORNET = [0.18, 0.11, 0.17, 0.17], VIPER = [0.12, 0.127, 0.13, 0.18];
 export const DISPLAYS = {
+  // KAAN, Hürjet and Hürkuş: written by tools/models/cockpits_tr.mjs
+  // <cockpits_tr>
+  'models/cockpits/kaan.glb': [
+    { k: 'ladk', tl: [0.255, -0.1542, 0.6243], tr: [-0.255, -0.1542, 0.6243], bl: [0.255, -0.3655, 0.5794] },
+    { k: 'pfd', tl: [-0.001, -0.4318, 0.5887], tr: [-0.051, -0.4318, 0.5887], bl: [-0.001, -0.4925, 0.5758] },
+    { k: 'hud', tl: [0.125, 0.125, 0.72], tr: [-0.125, 0.125, 0.72], bl: [0.125, -0.125, 0.72] },
+  ],
+  'models/cockpits/hurjet.glb': [
+    { k: 'lad', tl: [0.2575, -0.2469, 0.6641], tr: [-0.2575, -0.2469, 0.6641], bl: [0.2575, -0.4488, 0.6138] },
+    { k: 'ufcp', tl: [0.083, -0.1217, 0.6704], tr: [-0.083, -0.1217, 0.6704], bl: [0.083, -0.2343, 0.6423] },
+    { k: 'ai', tl: [-0.103, -0.1647, 0.6856], tr: [-0.153, -0.1647, 0.6856], bl: [-0.103, -0.2132, 0.6735] },
+    { k: 'hdg', tl: [0.153, -0.19, 0.6756], tr: [0.117, -0.19, 0.6756], bl: [0.153, -0.225, 0.6669] },
+    { k: 'hud', tl: [0.125, 0.125, 0.72], tr: [-0.125, 0.125, 0.72], bl: [0.125, -0.125, 0.72] },
+  ],
+  'models/cockpits/hurkus.glb': [
+    { k: 'tnav', tl: [0.28, -0.241, 0.6651], tr: [0.132, -0.241, 0.6651], bl: [0.28, -0.4144, 0.6251], edge: [0.1115, 0.0927, 0.1115, 0.0927] },
+    { k: 'tall', tl: [0.074, -0.241, 0.6651], tr: [-0.074, -0.241, 0.6651], bl: [0.074, -0.4144, 0.6251], edge: [0.1115, 0.0927, 0.1115, 0.0927] },
+    { k: 'eng', tl: [-0.132, -0.241, 0.6651], tr: [-0.28, -0.241, 0.6651], bl: [-0.132, -0.4144, 0.6251], edge: [0.1115, 0.0927, 0.1115, 0.0927] },
+    { k: 'ufcp', tl: [0.085, -0.1098, 0.6747], tr: [-0.085, -0.1098, 0.6747], bl: [0.085, -0.2131, 0.6509] },
+    { k: 'asi', tl: [0.213, -0.1498, 0.6835], tr: [0.157, -0.1498, 0.6835], bl: [0.213, -0.2044, 0.6709] },
+    { k: 'alt', tl: [-0.157, -0.1498, 0.6835], tr: [-0.213, -0.1498, 0.6835], bl: [-0.157, -0.2044, 0.6709] },
+    { k: 'hud', tl: [0.125, 0.125, 0.72], tr: [-0.125, 0.125, 0.72], bl: [0.125, -0.125, 0.72] },
+  ],
+  // </cockpits_tr>
   // F/A-18C (cockpits/fighter.glb, su-57.glb): left and right DDI, AMPCD below, HUD between the posts
   'models/cockpits/fighter.glb': [
     { k: 'sys', tl: [0.246, 3.278, -4.307], tr: [0.1165, 3.278, -4.307], bl: [0.242, 3.147, -4.333], edge: HORNET },

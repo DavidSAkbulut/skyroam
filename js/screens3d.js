@@ -3,13 +3,16 @@
 // models3d.js) is projected to the window every frame, and the instrument is drawn into that quad on a
 // 2D overlay: PFD, navigation display, engine page, HUD, round gauges, UFC text. The camera only turns
 // about the eye in cockpit view, so the overlay stays glued to the screens of the model.
-import { bezel, icp, ufcHornet } from './panels3d.js';
+import { ladKaan } from './kaan-display.js';
+import { ladHurjet, tallFlight, tallNav, tallEngine, upFront } from './displays3d.js';
+import { bezel, icp, ufcHornet, ufcp } from './panels3d.js';
 import { pfd, nd, eicas, asi, attitudeDial, altimeter, headingDial, vsiDial, turnDial, text, line, circle, poly, GRN, CYN, WHT } from './cockpit.js';
 
 const R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const HUDC = '#4dff7c';
-const KEYS = new Set(['icp', 'ufc18']);   // panels of keys: no glass over them
+const KEYS = new Set(['icp', 'ufc18', 'ufcp']);   // panels of keys: no glass over them
+const PAGES = new Set(['ladk', 'lad', 'tall', 'tnav', 'eng', 'ufcp']);   // full of small print: 25 pictures a second are plenty
 const ROUND = new Set(['asi', 'ai', 'alt', 'hdg', 'vsi', 'turn']);
 
 /** HUD symbology in a square s x s at (x, y): pitch ladder, flight path marker, speed, altitude, heading. */
@@ -127,6 +130,7 @@ export class Screens3D {
 
     const s = view;
     this.wind = extra.wind;
+    this.run = ((this.run || 0) + Math.min(dt, 0.1) * s.speed * 0.004) % 1;   // how far the ground has slid by, for the nose camera
     this.lit = clamp((1 - (extra.dark || 0)) * (0.35 + 0.55 * (extra.sun ?? 1)), 0, 1);
     for (let i = 0; i < this.n1.length; i++) this.n1[i] += (s.throttle - this.n1[i]) * (1 - Math.exp(-dt * (1.2 + i * 0.15)));
     if (dt > 0) { this._acc += ((s.speed - this._lastSpd) / dt - this._acc) * Math.min(1, dt * 2); this._lastSpd = s.speed; }
@@ -198,6 +202,11 @@ export class Screens3D {
   /** Draw one instrument into its own canvas. */
   paint(sc, d) {
     const { g, c } = sc, w = c.width, h = c.height, m = Math.min(w, h);
+    if (PAGES.has(sc.k)) {
+      const now = performance.now();
+      if (sc.at && sc.at.w === w && now - sc.at.t < 38) return;
+      sc.at = { w, t: now };
+    }
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (sc.k === 'hud') { g.clearRect(0, 0, w, h); hud(g, (w - m) / 2, (h - m) / 2, m, d); return; }
     // round gauges sit on a clear background so the panel shows around them
@@ -209,6 +218,13 @@ export class Screens3D {
       case 'nd': sq((x, y, s) => nd(g, x, y, s, d, d.nav, this.wind)); break;
       case 'eicas': eicas(g, 0, 0, w, h, d, this.n1, this.engine); break;
       case 'sys': sys(g, w, h, d, this.n1, this.engine); break;
+      case 'ladk': case 'lad': case 'tall': case 'tnav': case 'eng':
+        ({ ladk: ladKaan, lad: ladHurjet, tall: tallFlight, tnav: tallNav, eng: tallEngine })[sc.k](g, w, h, d, this); break;
+      case 'ufcp': {
+        const now = [w, Math.round(this.lit * 33), Math.round(d.hdg), Math.round(d.spd), Math.round(d.alt)].join();
+        if (sc.was === now) return;
+        sc.was = now; ufcp(g, w, h, this.lit, d, upFront); break;
+      }
       case 'ufc': ufc(g, w, h, d); break;
       case 'ufc18': {
         const now = [w, Math.round(this.lit * 33), Math.round(d.hdg), Math.round(d.spd), d.gear > 0.5].join();
