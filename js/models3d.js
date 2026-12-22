@@ -23,12 +23,16 @@ export const MODEL_CREDITS = {
   'models/cockpits/airliner.glb':  ['C-17A Globemaster III Cockpit', 'VTX', 'CC BY-NC-SA 4.0'],
   'models/cockpits/turboprop.glb': ['KA350 King Air Flight Deck', 'VTX', 'CC BY-NC-SA 4.0'],
   'models/cockpits/ga.glb':        ['Cessna 182 Skylane', 'VTX', 'CC BY-NC-SA 4.0'],
+  'models/cockpits/kaan.glb':      ['B-8 Fighter Control Stick (Low Poly)', 'StratoArt', 'CC BY 4.0'],
+  'models/cockpits/hurjet.glb':    ['B-8 Fighter Control Stick (Low Poly)', 'StratoArt', 'CC BY 4.0'],
+  'models/cockpits/hurkus.glb':    ['B-8 Fighter Control Stick (Low Poly)', 'StratoArt', 'CC BY 4.0'],
   'models/cockpits/warbird.glb':   ['The Spitfire Cockpit experience', 'Alexios Apokaukos', 'CC BY 4.0'],
   'models/cockpits/su-57.glb':     ['F/A-18C Hornet Cockpit Photogrammetry', 'VTX', 'CC BY-NC-SA 4.0'],
 };
 
 export function creditFor(url) {
-  // an aircraft's own cockpit (models/cockpits/<id>.glb) is cut from its model (models/<id>.glb)
+  // an aircraft's own cockpit (models/cockpits/<id>.glb) is cut from its model (models/<id>.glb);
+  // the KAAN, Hürjet and Hürkuş cockpits are our own, only their stick grip is credited
   const c = MODEL_CREDITS[url] || MODEL_CREDITS[url.replace('models/cockpits/', 'models/')];
   return c ? `3D model “${c[0]}” by ${c[1]} (Sketchfab, ${c[2]}), modified` : null;
 }

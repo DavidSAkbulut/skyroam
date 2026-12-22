@@ -1,7 +1,7 @@
 // Service worker: lets SkyRoam be installed and start quickly. The game's own files come from the network when it
 // answers, so updates arrive at once, and from the cache when it does not. Map tiles, weather and traffic are never
 // stored here.
-const CACHE = 'skyroam-1';
+const CACHE = 'skyroam-2';
 const ENGINE = 'https://cdn.jsdelivr.net/npm/cesium@';   // its address carries the version: safe to keep
 const HEAVY = /\.(glb|mp3|ogg|wav|jpg|png|webp)$/;
 

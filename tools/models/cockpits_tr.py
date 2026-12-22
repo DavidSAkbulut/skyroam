@@ -8,6 +8,7 @@ The corners of the live displays are printed for js/models3d.js.
 """
 import json
 import math
+import os
 import sys
 import bmesh
 import bpy
@@ -16,6 +17,7 @@ from mathutils.bvhtree import BVHTree
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
 OUT, ONLY = ARGS[0], ARGS[1:]
+STICK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'parts', 'b8-stick.glb')
 
 # name: (base colour, metallic, roughness, emission)
 MATS = {
@@ -365,15 +367,22 @@ def grip(B, f, l, u, lean=0.0, scale=1.0, base=True):
         Face(B, f, l, u, 90).disc('dark metal', 0, 0, .052 * k, .050 * k, 0, .012, 28)
         for i in range(4):
             Face(B, f, l, u + .012 + i * .010, 90).disc('rubber', 0, 0, (.044 - i * .006) * k, (.040 - i * .006) * k, 0, .010, 24)
-    top = lambda h, df=0: (f + df * k, l + lean * h, u + .04 + h * k)
-    tube(B, 'black', [top(0), top(.03, .004), top(.06, .010), top(.095, .012), top(.125, .006), top(.145, 0)], [.014 * k, .017 * k, .0205 * k, .019 * k, .023 * k, .017 * k], 14, 1.25)
-    head = Face(B, *top(.135, -.012), 38)
-    rows = [[head.at(.0265 * k * math.cos(a) * math.cos(b), .004 + .028 * k * math.sin(a) * math.cos(b), -.006 + .0165 * math.sin(b)) for a in (2 * math.pi * i / 20 for i in range(20))] for b in (math.radians(v) for v in (-88, -60, -30, 0, 25, 45, 60, 75, 88))]
-    B.add('black', [v for row in rows for v in row], [(r * 20 + i, r * 20 + (i + 1) % 20, (r + 1) * 20 + (i + 1) % 20, (r + 1) * 20 + i) for r in range(8) for i in range(20)], True)
-    head.disc('red', -.013 * k, .013 * k, .0055 * k, .005 * k, .008, .013, 14)
-    head.disc('key', .012 * k, .012 * k, .0075 * k, .006 * k, .008, .018, 8, smooth=False)
-    head.disc('metal', -.002 * k, -.007 * k, .0062 * k, .005 * k, .008, .017, 8, smooth=False)
-    Face(B, *top(.10, .034), 0).box('red', 0, 0, .009, .022, -.012, .006, .003)
+    # "B-8 Fighter Control Stick (Low Poly)" by StratoArt, CC BY 4.0: only the grip, its base is not used
+    paint = {'GLOSS BLACK': 'black', 'DARK GRAY': 'key', 'Silver': 'metal', 'BUTTON RED': 'red'}
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=STICK)
+    size = .047 * k         # its grip is 3.1 units high, a real one about 15 cm
+    for o in [o for o in bpy.data.objects if o not in before]:
+        if o.type == 'MESH' and not o.name.startswith(('CONTROL STICK BASE', 'EMERGENCY')):
+            at = [o.matrix_world @ v.co for v in o.data.vertices]
+            pts = [P(f - (q.x + .33) * size, l - q.y * size + lean * (q.z - 1.96) * size, u + .046 + (q.z - 1.96) * size) for q in at]
+            mat = paint[o.data.materials[0].name.split('.')[0]]
+            for smooth in (False, True):
+                faces = [tuple(g.vertices) for g in o.data.polygons if g.use_smooth == smooth]
+                used = {v: n for n, v in enumerate(sorted({v for g in faces for v in g}))}
+                if faces:
+                    B.add(mat, [pts[v] for v in used], [tuple(used[v] for v in g) for g in faces], smooth)
+        bpy.data.objects.remove(o)
 
 
 def throttle(B, f, l, u, twin=False):
