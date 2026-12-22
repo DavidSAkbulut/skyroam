@@ -22,12 +22,13 @@ MATS = {
     'black': ((.010, .010, .011), 0, .66, 0), 'panel': ((.017, .0175, .019), 0, .58, 0), 'key': ((.036, .037, .039), 0, .48, 0),
     'grey': ((.066, .070, .076), 0, .62, 0), 'grey2': ((.034, .036, .040), 0, .64, 0), 'slate': ((.026, .028, .033), 0, .62, 0),
     'metal': ((.40, .40, .42), 1, .38, 0), 'dark metal': ((.09, .09, .10), 1, .46, 0), 'white': ((.72, .72, .69), 0, .5, 0),
+    'skin': ((.20, .215, .23), 0, .5, 0), 'dark skin': ((.030, .031, .034), 0, .75, 0), 'radome': ((.13, .14, .15), 0, .5, 0),
     'steel': ((.20, .205, .21), .35, .36, 0), 'seal': ((.15, .006, .006), 0, .6, 0),
     'red': ((.42, .014, .010), 0, .45, 0), 'yellow': ((.55, .31, .012), 0, .5, 0), 'orange': ((.62, .14, .015), 0, .45, .18),
     'green': ((.02, .34, .11), 0, .45, .18), 'screen': ((.004, .005, .006), 0, .16, 0), 'rubber': ((.0095, .0095, .010), 0, .9, 0),
     'cloth': ((.022, .023, .021), 0, .95, 0), 'mirror': ((.13, .17, .21), 0, .25, 0), 'glass': ((.10, .16, .13), 0, .08, 0),
 }
-PLAIN = {'white', 'screen', 'mirror', 'glass'}   # no wear or baked shade on these
+PLAIN = {'skin', 'dark skin', 'radome', 'white', 'screen', 'mirror', 'glass'}   # no wear or baked shade on these
 WORN = .62       # how bright a surface is next to its rubbed edges
 
 
@@ -278,7 +279,7 @@ def hood(B, half, lip, aft, panel_f, tilt, front, out, inner, edge, smooth=False
     cu = sum(u for _, u in o) / len(o)
     i_ = [(l * (1 - lip / .33), u - lip * max(0, min(1, (u - cu) / (top - cu) * 1.6))) for l, u in o]
     lean = lambda u: math.tan(math.radians(tilt)) * (u + .33)
-    nose = lambda k: [(aft + (front - aft) * k, l * (1 - .42 * k * k), u - (.05 * k * k if u > cu else 0)) for l, u in o]
+    nose = lambda k: [(aft + (front - aft) * k, l * (1 - .42 * k * k), u - (.115 * k * k if u > cu else 0)) for l, u in o]
     loft(B, out, [[(aft + max(0, (cu - u)) * .12, l, u) for l, u in o]] + [nose(k / 6) for k in range(1, 7)], smooth=smooth)
     loft(B, edge, [[(aft + max(0, (cu - u)) * .12, l, u) for l, u in o], [(aft + .004 + max(0, (cu - u)) * .12, l, u) for l, u in i_]])
     loft(B, inner, [[(aft + .004 + max(0, (cu - u)) * .12, l, u) for l, u in i_], [(panel_f + lean(u) + .01, l, u) for l, u in i_]])
@@ -502,6 +503,32 @@ def hazard(f, x, y, w, h, z=.004):
         f.B.add('black', [f.at(c + a * w * .055 + b * w * .07, y + b * h / 2, z + .0016) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)])
 
 
+def nose(B, stations, edge, glare):
+    """The aircraft ahead of the windscreen. stations: (forward, half width, height of the ridge); edge: 1 = sharp
+    side edges as on a stealth aircraft, 0 = round; glare: (from, to) of the dark anti-glare paint on top."""
+    def ring(f, w, u):
+        out = []
+        for i in range(25):
+            a = math.pi * i / 24
+            c, s = math.cos(a), math.sin(a)
+            y = (1 - edge) * s + edge * (1 - abs(c)) ** .8      # round top, or two flanks that meet at a ridge
+            out.append((f, w * c, u - w * (.95 - .33 * edge) * (1 - y)))
+        return out
+    fine = []
+    for a, b in zip(stations, stations[1:]):
+        fine += [tuple(a[i] + (b[i] - a[i]) * k / 4 for i in range(3)) for k in range(4)]
+    fine.append(stations[-1])
+    rings = [ring(*s) for s in fine]
+    n = len(rings) - 1
+    for mat, lo, hi in (('dark skin', 7, 18), ('skin', 0, 8), ('skin', 17, 25)):    # crown, then the flanks
+        for r in range(n):
+            f = rings[r][0][0]
+            m = 'radome' if r >= n * .62 else mat if mat == 'skin' or glare[0] <= f < glare[1] else 'skin'
+            loft(B, m, [rings[r][lo:hi], rings[r + 1][lo:hi]], smooth=True)
+    for f, w, u in (stations[1], stations[2]):      # panel joints
+        tube(B, 'dark skin', [(p[0], p[1], p[2] + .001) for p in ring(f, w, u)], .0022, 5)
+
+
 def arch(B, f, half, sill, height):
     """Windscreen frame: a dark inner lip, a broad bare-metal band and the red seal outside it."""
     n = 30
@@ -525,7 +552,7 @@ def kaan():
     (the helmet shows it), slim pedestal, upright plates at the knees, side stick, broad metal windscreen frame."""
     B, D = Builder(), []
     half = [(.262, -.118), (.288, -.136), (.300, -.250), (.385, -.320), (.392, -.60)]
-    hood(B, half, .012, .555, .645, 12, 1.55, 'rubber', 'black', 'black')
+    hood(B, half, .012, .555, .645, 12, 1.20, 'rubber', 'black', 'black')
     main = Face(B, .612, 0, -.262, 12)
     D.append({'k': 'ladk', **main.screen(0, 0, .510, .216, z=.010, rim=.013)})
     for i in range(8):
@@ -599,6 +626,7 @@ def kaan():
     for i in range(16):
         tube(B, 'yellow' if i % 2 else 'black', loop[i:i + 2], .009, 10)
     arch(B, .74, .425, -.25, .285)
+    nose(B, [(1.0, .60, -.175), (1.6, .56, -.178), (2.5, .46, -.220), (3.5, .32, -.300), (4.4, .17, -.400), (5.1, .012, -.495)], 1, (0, 1.9))
     v = Face(B, .72, 0, 0)
     D.append({'k': 'hud', 'tl': v.corner(-.125, .125), 'tr': v.corner(.125, .125), 'bl': v.corner(-.125, -.125)})
     B.finish()
@@ -609,7 +637,7 @@ def hurjet():
     """All black: wide display, up-front panel under the HUD, small standby display, side stick on the right."""
     B, D = Builder(), []
     half = [(.120, -.085), (.225, -.118), (.315, -.215), (.352, -.345), (.345, -.485)]
-    hood(B, half, .014, .57, .665, 14, 1.6, 'rubber', 'black', 'panel')
+    hood(B, half, .014, .57, .665, 14, 1.22, 'rubber', 'black', 'panel')
     main = Face(B, .650, 0, -.330, 14)
     D.append({'k': 'lad', **main.screen(0, -.020, .515, .208, z=.006, rim=.017)})
     D.append({'k': 'ufcp', **up_front(main, 0, .149, .172, .122, z=.030)})
@@ -649,6 +677,7 @@ def hurjet():
         for c in range(5):
             keys.button((c - 2) * .021, .050 - r * .021, .017, .015, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234'[r * 5 + c])
     D.append({'k': 'hud', **head_up(B, .66, -.085, .165, .16)})
+    nose(B, [(1.0, .50, -.185), (1.6, .45, -.190), (2.3, .36, -.225), (3.1, .24, -.290), (3.8, .12, -.365), (4.3, .010, -.435)], .35, (0, 2.6))
     bow(B, .60, .445, -.25, .020, 'black', .50, lean=-.03, flat=1.35)
     bolts(B, .60, .445, -.25, .50, .026, lean=-.03)
     trim(B, half, .57, 14, .0085, .60, .445, -.25, .50)
@@ -661,7 +690,7 @@ def hurkus():
     """Three tall displays side by side under a rounded coaming, up-front panel, HUD, centre stick, two mirrors."""
     B, D = Builder(), []
     half = [(0, -.082)] + [(.352 * math.sin(a) ** .80, -.215 + .133 * math.cos(a) ** .9) for a in (math.radians(d) for d in (18, 34, 50, 64, 76, 86))] + [(.358, -.33), (.348, -.485)]
-    hood(B, half, .013, .57, .665, 13, 1.7, 'rubber', 'black', 'panel', smooth=False)
+    hood(B, half, .013, .57, .665, 13, 1.25, 'rubber', 'black', 'panel', smooth=False)
     main = Face(B, .650, 0, -.335, 13)
     main.plate(0, .006, .640, .230, None, z=.003, screws=False)
     for x, k in ((-.206, 'tnav'), (0, 'tall'), (.206, 'eng')):
@@ -698,6 +727,7 @@ def hurkus():
     D.append({'k': 'hud', **head_up(B, .66, -.085, .165, .16)})
     mirror_glass(B, .60, .300, -.020, 14)
     mirror_glass(B, .60, -.300, -.020, -14)
+    nose(B, [(1.0, .50, -.190), (1.5, .46, -.185), (2.1, .40, -.195), (2.6, .33, -.225), (2.85, .19, -.330), (3.2, .012, -.50)], 0, (0, 2.7))
     bow(B, .66, .435, -.24, .015, 'slate', .47, lean=-.03, flat=1.3)
     bolts(B, .66, .435, -.24, .47, .019, lean=-.03)
     trim(B, half, .57, 13, .0085, .66, .435, -.24, .47)
