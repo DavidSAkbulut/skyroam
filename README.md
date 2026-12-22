@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Website / Web sitesi** | <https://davidsakbulut.github.io/skyroam/> |
-| **▶ Play / Oyna** | <https://davidsakbulut.github.io/skyroam/play.html> |
+| **Website / Web sitesi** | <https://flyskyroam.pages.dev/> |
+| **▶ Play / Oyna** | <https://flyskyroam.pages.dev/play> |
 
 ![SkyRoam: an Airbus A320neo over the Bosphorus, Istanbul (a screenshot from the game)](site/img/istanbul-1600.jpg)
 

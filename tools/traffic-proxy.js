@@ -14,7 +14,7 @@
 // No keys, no secrets, nothing stored. Responses are cached for 5 seconds to spare adsb.lol.
 
 const UPSTREAM = 'https://api.adsb.lol';
-const DEFAULT_ORIGINS = ['https://davidsakbulut.github.io'];
+const DEFAULT_ORIGINS = ['https://flyskyroam.pages.dev', 'https://davidsakbulut.github.io'];
 const PATH = /^\/v2\/point\/(-?\d{1,2}(?:\.\d{1,4})?)\/(-?\d{1,3}(?:\.\d{1,4})?)\/(\d{1,3})$/;
 
 function allowedOrigin(origin, env) {
