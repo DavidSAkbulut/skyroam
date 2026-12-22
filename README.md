@@ -113,6 +113,8 @@ Values are checked and only change where you start; the address bar is cleaned a
   - the view widens a little and looks slightly down so the panel is in sight
   - the cockpit loads the first time you use the cockpit view (the 2D panel shows meanwhile); the normal HUD stays on screen. `K` switches between the 3D cockpit and the 2D instrument panel
 - Three cameras: chase, cockpit interior, nose
+- **Install as an app** (PWA): the menu's Install button puts SkyRoam on a phone or computer, full screen. The world is streamed, so flying still needs the internet. / **Uygulama olarak yükle**: menüdeki tuşla telefona ya da bilgisayara kurulur
+- Starts in English; Turkish is one tap away in the menu and is remembered
 - **Speed you can feel**: the field of view widens with speed and kicks when you open the throttle, the chase camera falls back while accelerating, and there are speed lines and a light buffet at high speed, on the ground roll and in a stall. "Reduce camera motion" in the menu turns these off.
 - **Minimap** (bottom right): a heading-up OpenStreetMap with a compass ring, coordinates and the name of the place below you. Press `N` to toggle it.
 - **Touch controls** for phones and tablets: the left thumb works a floating stick, the right thumb has the throttle lever, rudder, brake, gear and camera buttons. Landscape works best.
@@ -227,6 +229,8 @@ js/menu.js        menu tabs, place picker + search + coordinates, aircraft grid,
 js/cockpit.js     cockpit interiors on a canvas overlay (GA, glass, fighter, glider), rain on the windscreen
 js/cockpit3d.js   3D cockpit model around the camera in cockpit view, placed on the aircraft's eye point
 js/screens3d.js   live screens of the 3D cockpits: instruments drawn into each display, projected every frame
+sw.js             service worker: stores the game's own files and the engine, never map data (raise CACHE to clear old copies)
+js/install.js     the menu's install button
 js/panels3d.js    sharp key panels and display frames drawn over the 3D cockpits
 js/head.js        small head movements in the cockpit
 js/models3d.js    real 3D models: attributions, shared cockpits, which cockpit each aircraft gets, live display positions

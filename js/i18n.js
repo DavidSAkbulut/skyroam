@@ -28,6 +28,9 @@ const STR = {
     tod: 'Günün saati', todAuto: 'Yerel saat (gerçek)', todSunrise: 'Gün doğumu', todDay: 'Gündüz', todDusk: 'Gün batımı', todNight: 'Gece',
     quality: 'Grafik kalitesi', q_auto: 'Otomatik', q_low: 'Düşük', q_medium: 'Orta', q_high: 'Yüksek', q_ultra: 'Ultra', qualityLowered: 'Daha akıcı uçuş için grafik kalitesi: {q}',
     loadingWorld: 'Dünya yükleniyor…',
+    installApp: 'Uygulamayı yükle', close: 'Kapat', installDone: 'SkyRoam yüklendi', offline: 'İnternet yok: harita yüklenemiyor',
+    installApple: '1. Safari\'de Paylaş simgesine dokun.\n2. “Ana Ekrana Ekle”yi seç.\n3. SkyRoam simgesinden tam ekran aç.',
+    installOther: 'Tarayıcının menüsünü aç ve “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seç. Bu seçenek yoksa Chrome veya Edge kullan.',
     statusOpen: '3D dünya',
     tspeed: 'Zamanın akışı', tspeed1: 'Gerçek hız', tspeed60: '1 dk = 1 saat', tspeed600: '1 dk = 10 saat',
     hudLocal: 'Yerel saat', hudWind: 'Rüzgâr',
@@ -205,6 +208,9 @@ const STR = {
     tod: 'Time of day', todAuto: 'Local time (real)', todSunrise: 'Sunrise', todDay: 'Day', todDusk: 'Sunset', todNight: 'Night',
     quality: 'Graphics quality', q_auto: 'Auto', q_low: 'Low', q_medium: 'Medium', q_high: 'High', q_ultra: 'Ultra', qualityLowered: 'Graphics set to {q} for smoother flying',
     loadingWorld: 'Loading the world…',
+    installApp: 'Install app', close: 'Close', installDone: 'SkyRoam is installed', offline: 'No internet: the map can’t load',
+    installApple: '1. In Safari, tap the Share icon.\n2. Choose “Add to Home Screen”.\n3. Open SkyRoam from its icon, full screen.',
+    installOther: 'Open your browser’s menu and choose “Install app” or “Add to Home screen”. If it isn’t there, use Chrome or Edge.',
     statusOpen: '3D world',
     tspeed: 'Time flow', tspeed1: 'Real speed', tspeed60: '1 min = 1 hour', tspeed600: '1 min = 10 hours',
     hudLocal: 'Local time', hudWind: 'Wind',
@@ -357,7 +363,7 @@ const STR = {
   },
 };
 
-let lang = 'tr';
+let lang = 'en';
 
 export function setLang(l) { lang = STR[l] ? l : 'en'; document.documentElement.lang = lang; }
 export function getLang() { return lang; }

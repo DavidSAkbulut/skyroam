@@ -10,6 +10,7 @@ import { readJSON, writeJSON, getToken } from './storage.js';
 import { initMenu } from './menu.js';
 import { Cockpit } from './cockpit.js';
 import { Cockpit3D } from './cockpit3d.js';
+import { setupInstall } from './install.js';
 import { Head } from './head.js';
 import { Screens3D } from './screens3d.js';
 import { statsOf, baseById } from './aircraft.js';
@@ -65,7 +66,7 @@ const launch = (() => {
   if (q.toString()) history.replaceState(null, '', location.pathname); // keep the address bar clean
   return out;
 })();
-setLang(prefs.lang || ((navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en'));
+setLang(prefs.lang || 'en');   // English until the player picks Turkish
 
 // ---------------------------------------------------------------------------
 // Viewer + map layers
@@ -875,6 +876,8 @@ scene.preUpdate.addEventListener(() => {
 
 if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) $('touchNote').hidden = false;
 
+setupInstall(toast);
+if (!navigator.onLine) toast(t('offline'), 6000);
 setPhase('menu');
 setupMap().then(() => {
   sky.attach();

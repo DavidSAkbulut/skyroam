@@ -40,7 +40,7 @@ Object.assign(EN, {
 const LANG_KEY = 'skyroam.site.lang';
 let lang = (() => {
   try { const s = localStorage.getItem(LANG_KEY); if (s === 'tr' || s === 'en') return s; } catch { /* storage off */ }
-  return (navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+  return 'en';
 })();
 const t = k => (lang === 'tr' ? TR : EN)[k] ?? EN[k] ?? k;
 function applyLang() {
