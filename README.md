@@ -2,7 +2,7 @@
 
 **A browser flight game over the real world.** Pick one of 109 real aircraft, pick any town on Earth or a world-famous historic site, and fly. No install, no account, no server: a static site with a website and the game.
 
-**[Watch the trailer](https://flyskyroam.pages.dev/site/video/trailer-en.mp4)** (38 s, English) · **[Fragmanı izle](https://flyskyroam.pages.dev/site/video/trailer-tr.mp4)** (Türkçe)
+**[Watch the trailer](https://davidsakbulut.github.io/skyroam/site/video/trailer-en.mp4)** (38 s, English) · **[Fragmanı izle](https://davidsakbulut.github.io/skyroam/site/video/trailer-tr.mp4)** (Türkçe)
 
 **Gerçek dünya haritası üzerinde tarayıcıda uçuş oyunu.** 109 gerçek uçaktan birini seç, dünyadaki herhangi bir yeri ya da ünlü bir tarihi alanı seç ve uç. Kurulum yok, hesap yok, sunucu yok: bir web sitesi ve oyundan oluşan statik bir site.
 

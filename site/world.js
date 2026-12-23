@@ -207,10 +207,12 @@ function updateAudio(dt, engine) {
 document.addEventListener('visibilitychange', () => { if (audio.ctx && !trailer.open) document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); });
 
 // ---------------------------------------------------------------- the trailer, in the page's language
+// Cloudflare Pages does not answer range requests, which Safari needs to play a video; GitHub Pages does.
+const FILMS = location.hostname.endsWith('.pages.dev') ? 'https://davidsakbulut.github.io/skyroam/site/video/' : 'site/video/';
 const trailer = $('trailer'), film = $('trailerVideo');
 document.querySelectorAll('[data-trailer]').forEach(b => b.addEventListener('click', () => {
   film.poster = `site/video/trailer-${lang}.jpg`;
-  film.src = `site/video/trailer-${lang}.mp4`;
+  film.src = `${FILMS}trailer-${lang}.mp4`;
   trailer.showModal();
   audio.ctx?.suspend(); // the film has its own sound
   film.play().catch(() => { /* the controls are there */ });
