@@ -2,7 +2,7 @@
 
 **A browser flight game over the real world.** Pick one of 109 real aircraft, pick any town on Earth or a world-famous historic site, and fly. No install, no account, no server: a static site with a website and the game.
 
-**[Watch the trailer](https://davidsakbulut.github.io/skyroam/site/video/trailer-en.mp4)** (38 s, English) · **[Fragmanı izle](https://davidsakbulut.github.io/skyroam/site/video/trailer-tr.mp4)** (Türkçe)
+**[Watch the trailer](https://youtu.be/jS9yhV14Fbo)** (38 s, English) · **[Fragmanı izle](https://youtu.be/eZov-wq-aMU)** (Türkçe)
 
 **Gerçek dünya haritası üzerinde tarayıcıda uçuş oyunu.** 109 gerçek uçaktan birini seç, dünyadaki herhangi bir yeri ya da ünlü bir tarihi alanı seç ve uç. Kurulum yok, hesap yok, sunucu yok: bir web sitesi ve oyundan oluşan statik bir site.
 
@@ -173,7 +173,7 @@ The proxy only answers `GET /v2/point/{lat}/{lon}/{nm}` (at most 100 nm), only f
 - Simulated air traffic sends nothing. Live air traffic sends your position rounded to about 1 km to your own proxy and from there to [adsb.lol](https://adsb.lol/) every 10 seconds while you fly.
 - At night the game loads Esri satellite tiles a second time to draw street lights, and NASA GIBS night tiles.
 - Settings, custom aircraft and best times are kept in `localStorage`. There is no server and no tracking.
-- The website loads map tiles from Esri and NASA GIBS, its font from Google Fonts, and sends a typed town name to Open-Meteo only when you press Take off. It has no analytics; your language choice is kept in `localStorage`.
+- The website loads map tiles from Esri and NASA GIBS, its font from Google Fonts, and sends a typed town name to Open-Meteo only when you press Take off. The trailer is a YouTube video (`youtube-nocookie.com`); nothing is loaded from YouTube until you press the trailer button. It has no analytics; your language choice is kept in `localStorage`.
 
 ## Controls / Kontroller
 
@@ -314,7 +314,7 @@ Adding an aircraft: add an entry to `FLEET` in `js/fleet.js`. The model and the 
     - `king-air-350.glb`, `cockpits/turboprop.glb`: "KA350 King Air Flight Deck" ([source](https://sketchfab.com/3d-models/ka350-king-air-flight-deck-380f971d24ba488e993f6cc177fc5732))
     - `cessna-182.glb`, `cockpits/ga.glb`: "Cessna 182 Skylane" ([source](https://sketchfab.com/3d-models/cessna-182-skylane-2dde31b1aa8f484f96bb7ee9d9c5ad26))
   - `cockpits/kaan.glb`, `hurjet.glb` and `hurkus.glb` are SkyRoam's own; the other files in `models/cockpits/` are cut from the model of the same name above; `cockpits/su-57.glb` is the F/A-18C cockpit restyled
-- Trailer (`site/video/`): music "Advertising Music" by Verclub_Music from [Pixabay](https://pixabay.com/music/rock-advertising-advertising-music-623127/) (Pixabay Content License); narration by the author (Turkish) and an ElevenLabs voice (English); moon map from CesiumJS
+- [Trailer](https://youtu.be/jS9yhV14Fbo): music "Advertising Music" by Verclub_Music from [Pixabay](https://pixabay.com/music/rock-advertising-advertising-music-623127/) (Pixabay Content License); narration by the author (Turkish) and an ElevenLabs voice (English); moon map from CesiumJS
 - Sounds from [Pixabay](https://pixabay.com/sound-effects/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/):
   - `prop.mp3`: "Propeller.wav" by freesound_community
   - `jet.mp3`: "Jet Engine" by freesound_community

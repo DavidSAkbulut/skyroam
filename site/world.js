@@ -207,20 +207,24 @@ function updateAudio(dt, engine) {
 document.addEventListener('visibilitychange', () => { if (audio.ctx && !trailer.open) document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); });
 
 // ---------------------------------------------------------------- the trailer, in the page's language
-// Cloudflare Pages does not answer range requests, which Safari needs to play a video; GitHub Pages does.
-const FILMS = location.hostname.endsWith('.pages.dev') ? 'https://davidsakbulut.github.io/skyroam/site/video/' : 'site/video/';
+// YouTube is contacted only when someone presses the button.
+const TRAILER = { en: 'jS9yhV14Fbo', tr: 'eZov-wq-aMU' };
 const trailer = $('trailer'), film = $('trailerVideo');
 document.querySelectorAll('[data-trailer]').forEach(b => b.addEventListener('click', () => {
-  film.poster = `site/video/trailer-${lang}.jpg`;
-  film.src = `${FILMS}trailer-${lang}.mp4`;
+  const player = document.createElement('iframe');
+  player.src = `https://www.youtube-nocookie.com/embed/${TRAILER[lang]}?autoplay=1&rel=0&playsinline=1&hl=${lang}`;
+  player.title = t('trailerTitle');
+  player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  player.allowFullscreen = true;
+  film.replaceChildren(player);
   trailer.showModal();
   audio.ctx?.suspend(); // the film has its own sound
-  film.play().catch(() => { /* the controls are there */ });
 }));
 $('trailerClose').addEventListener('click', () => trailer.close());
 trailer.addEventListener('click', e => { if (e.target === trailer) trailer.close(); });
 trailer.addEventListener('close', () => {
-  film.pause(); film.removeAttribute('src'); film.load();
+  film.replaceChildren();
   audio.ctx?.resume();
 });
 

@@ -107,6 +107,7 @@ main { position: relative; z-index: 2; }
 .trailer { width: min(1280px, 94vw, calc(82dvh * 16 / 9)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: transparent; color: var(--color-ink); text-align: center; }
 .trailer::backdrop { background: var(--color-gate); backdrop-filter: blur(6px); }
 .trailer__video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--color-paper); }
+.trailer__video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .trailer__close { margin-top: var(--space-xs); }
 
 /* clear view: words step aside so you can just watch */

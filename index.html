@@ -11,10 +11,6 @@
   <meta property="og:image" content="https://flyskyroam.pages.dev/site/img/istanbul-1600.jpg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://flyskyroam.pages.dev/">
-  <meta property="og:video" content="https://davidsakbulut.github.io/skyroam/site/video/trailer-en.mp4">
-  <meta property="og:video:type" content="video/mp4">
-  <meta property="og:video:width" content="1920">
-  <meta property="og:video:height" content="1080">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://flyskyroam.pages.dev/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,7 +109,7 @@
   <!-- the trailer: loaded only when someone asks for it -->
   <dialog class="trailer" id="trailer" aria-labelledby="trailerHead">
     <h2 class="visually-hidden" id="trailerHead" data-i18n="trailerTitle">SkyRoam trailer</h2>
-    <video class="trailer__video" id="trailerVideo" controls playsinline preload="none"></video>
+    <div class="trailer__video" id="trailerVideo"></div>
     <button class="quiet trailer__close" type="button" id="trailerClose" data-i18n="close">Close</button>
   </dialog>
 
