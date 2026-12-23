@@ -57,7 +57,12 @@ function meshGeometry(part) {
   });
 }
 
+// one even colour from all sides (spherical harmonics: only the first of nine terms)
+const NIGHT_LIGHT = () => [new Cesium.Cartesian3(0.3, 0.29, 0.32), ...Array.from({ length: 8 }, () => new Cesium.Cartesian3())];
+
 export class PlaneModel {
+  static night = false; // set from the sun's height, for the player's aircraft and live traffic
+
   constructor(scene) {
     this.scene = scene;
     this.primitive = null;
@@ -72,6 +77,7 @@ export class PlaneModel {
 
   /** (Re)build from a resolved aircraft. Gear parts go in their own primitive so they can retract. */
   build(ac) {
+    this._gltfToken = null; // a model still loading for the previous aircraft must not replace this one
     for (const p of [this.primitive, this.gearPrim]) if (p) this.scene.primitives.remove(p);
     this.primitive = this.gearPrim = null;
     const colorOf = c => Cesium.Color.fromCssColorString(ac.colors[c] || FIXED_COLORS[c] || '#ffffff');
@@ -116,13 +122,27 @@ export class PlaneModel {
       this.gltf = this.scene.primitives.add(m);
       this.ownGear = !!spec.fit && spec.gear !== false;
       this._modelGearTop = spec.gearTop ?? 1;
-      this._gearNode = undefined; this._gearShownAt = null;
+      this._gearNode = undefined; this._gearShownAt = null; this._litNight = undefined; this._nightLit = false;
       m.show = this._show;
       if (this.primitive) this.primitive.show = false;
       const rot = Cesium.Matrix3.fromRotationZ(((spec.yaw ?? 0) * Math.PI) / 180);
       const at = spec.fit ? new Cesium.Cartesian3(this.noseX, 0, spec.gear === false ? this.bellyZ : -this.gearH) : Cesium.Cartesian3.ZERO;
       this._gltfFix = Cesium.Matrix4.fromRotationTranslation(rot, at);
     } catch (e) { console.warn('Model failed, using the generated one', e); }
+  }
+
+  /** At night Cesium lights a .glb from the sun below the horizon (a green-yellow belly on a black aircraft):
+   *  use an even, dim light like the glow of the sky and the city instead. */
+  _lightModel() {
+    const m = this.gltf, night = PlaneModel.night;
+    if (this._litNight === night) return;
+    this._litNight = night;
+    if (!night && !this._nightLit) return;
+    this._nightLit = night;
+    if (m.environmentMapManager) m.environmentMapManager.enabled = !night;
+    m.imageBasedLighting.sphericalHarmonicCoefficients = night ? NIGHT_LIGHT() : undefined;
+    m.imageBasedLighting.imageBasedLightingFactor = new Cesium.Cartesian2(1, night ? 0 : 1);
+    m.lightColor = night ? new Cesium.Cartesian3(0, 0, 0) : undefined;
   }
 
   /** s: lon/lat (rad), h (m), heading/pitch/roll (rad). Returns the body->world matrix. */
@@ -136,6 +156,7 @@ export class PlaneModel {
     if (this.gltf) {
       Cesium.Matrix4.multiply(this.matrix, this._gltfFix, this.gltf.modelMatrix);
       if (this.ownGear) this._foldModelGear();
+      this._lightModel();
     }
     if (this.gearPrim) {
       // gear = 1 down, 0 up: legs fold up into the airframe (scale toward the pivot) and then hide.

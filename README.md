@@ -1,8 +1,10 @@
 # SkyRoam ✈
 
-**A browser flight game over the real world.** Pick one of 108 real aircraft, pick any town on Earth or a world-famous historic site, and fly. No install, no account, no server: a static site with a website and the game.
+**A browser flight game over the real world.** Pick one of 109 real aircraft, pick any town on Earth or a world-famous historic site, and fly. No install, no account, no server: a static site with a website and the game.
 
-**Gerçek dünya haritası üzerinde tarayıcıda uçuş oyunu.** 108 gerçek uçaktan birini seç, dünyadaki herhangi bir yeri ya da ünlü bir tarihi alanı seç ve uç. Kurulum yok, hesap yok, sunucu yok: bir web sitesi ve oyundan oluşan statik bir site.
+**[Watch the trailer](https://flyskyroam.pages.dev/site/video/trailer-en.mp4)** (38 s, English) · **[Fragmanı izle](https://flyskyroam.pages.dev/site/video/trailer-tr.mp4)** (Türkçe)
+
+**Gerçek dünya haritası üzerinde tarayıcıda uçuş oyunu.** 109 gerçek uçaktan birini seç, dünyadaki herhangi bir yeri ya da ünlü bir tarihi alanı seç ve uç. Kurulum yok, hesap yok, sunucu yok: bir web sitesi ve oyundan oluşan statik bir site.
 
 | | |
 |---|---|
@@ -59,11 +61,11 @@ Values are checked and only change where you start; the address bar is cleaned a
   - **Aircraft effects**: afterburner, navigation lights and strobes, contrails and wing vapour
   - **Graphics quality** in Settings: auto (adapts to your frame rate), low, medium, high or ultra
   - **Gerçek dünya**: anahtar ve hesap gerekmeden gerçek dağlar, 3B şehirler, hacimsel bulutlar ve gölgeleri, dalgalı deniz, gece yanan pencereler. Grafik kalitesi Ayarlar'dan seçilir.
-- **108 real-world aircraft** in four groups (commercial 27, civil 25, military 32, historic 24): A320neo, 737 MAX, 777, 787, A380, Concorde, Cessna 172, Cessna 182, Cirrus SR22, ASK 21 glider, F-16, F-35, F-14, F-4 Phantom, F-117, MiG-23, Eurofighter, KAAN, Hürjet, Hürkuş, Bayraktar TB2, Akıncı, B-2, C-130J, Wright Flyer, Fokker Dr.I, Spitfire, P-51, DC-3, Vecihi K-VI, Nu.D.36 and many more
+- **109 real-world aircraft** in four groups (commercial 27, civil 26, military 32, historic 24): A320neo, 737 MAX, 777, 787, A380, Concorde, Cessna 172, Cessna 182, Cirrus SR22, ASK 21 glider, F-16, F-35, F-14, F-4 Phantom, F-117, MiG-23, Eurofighter, KAAN, Hürjet, Hürkuş, Bayraktar TB2, Akıncı, B-2, C-130J, Wright Flyer, Fokker Dr.I, Spitfire, P-51, DC-3, Vecihi K-VI, Nu.D.36 and many more
   - Each model is generated from the type's real dimensions and layout: smooth lofted fuselage, tapered and swept wings, T-tails, twin tails, canards, deltas, biplanes and triplanes, engine nacelles and propellers, canopies, cabin windows, winglets and livery
   - Each flight model comes from the type's real top and stall speeds and handling class (supersonic speeds are compressed so the map can keep up)
   - Search by name, maker, country or year, and filter by group
-  - **Real 3D models** for 16 types (KAAN, Hürjet, F-16, F-15, F-35, F/A-18C, F-14, F-4E, F-5E, F-117, MiG-23, C-17, King Air 350, Cessna 182, Spitfire); the generated model shows until the `.glb` has loaded. Their landing gear retracts too: the model's own wheels fold away, or, for models drawn gear-up, the generated gear is used
+  - **Real 3D models** for 21 types (737-800, 777-300ER, A380, Cessna 172, Eclipse 550, A400M, KAAN, Hürjet, F-16, F-15, F-35, F/A-18C, F-14, F-4E, F-5E, F-117, MiG-23, C-17, King Air 350, Cessna 182, Spitfire); the generated model shows until the `.glb` has loaded. Their landing gear retracts too: the model's own wheels fold away, or, for models drawn gear-up, the generated gear is used
   - Optional: drop a `.glb` model into the project and point an aircraft's `model` field at it
 - **Retractable landing gear**: folds up after take-off and comes down automatically near the ground (or press `G`). Landing with the gear up counts as a crash.
 - **Hangar**: modify any aircraft (engine power, wingspan, agility, three colours), name it and save it. Changes show live on the plane and in its stats.
@@ -237,7 +239,7 @@ js/kaan-display.js pages of KAAN's panoramic display
 js/panels3d.js    sharp key panels and display frames drawn over the 3D cockpits
 js/head.js        small head movements in the cockpit
 js/models3d.js    real 3D models: attributions, shared cockpits, which cockpit each aircraft gets, live display positions
-js/fleet.js       108 real aircraft: dimensions, wing/tail/engine layout, speeds, livery
+js/fleet.js       109 real aircraft: dimensions, wing/tail/engine layout, speeds, livery
 js/fleetgen.js    turns a fleet entry into a 3D model (lofted meshes) and a flight model
 js/aircraft.js    roster, mods (hangar), old-id aliases
 js/warnings.js    cockpit warnings: stall horn / shaker, clacker, GPWS and TCAS voice callouts
@@ -295,6 +297,12 @@ Adding an aircraft: add an entry to `FLEET` in `js/fleet.js`. The model and the 
   - `f-4e.glb`: "F-4E Phantom II" by [Kenny3D89](https://sketchfab.com/Kenny3D89), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/f-4e-phantom-ii-414342cad1e84b20aadace5de69c9569))
   - `f-5e.glb`: "F-5 Gear Up Opaque Cockpit" by [David.Von.Raesfeld](https://sketchfab.com/David.Von.Raesfeld), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/f-5-gear-up-opaque-cockpit-08160f9f334649769e2385e119f629c9))
   - `spitfire-ix.glb`: "Spitfire with cockpit V3" by [TonyWony](https://sketchfab.com/TonyWony), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/spitfire-with-cockpit-v3-ffc34b5d88554d9c8f637ea8feed12ad))
+  - `b737-800.glb`: "Turkish Airlines" by [Yusuf](https://sketchfab.com/yusufes), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/turkish-airlines-7665251b6fb24b29b30aa087a0cf3c64)), repainted in a fictional SKYROAM AIR livery; not affiliated with or endorsed by any airline
+  - `b777-300er.glb`: "Boeing 777-300ER Model" by [hakai315](https://sketchfab.com/hakai315), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/boeing-777-300er-model-322e7961d2024bba834887878d2d49a2))
+  - `a380-800.glb`: "plane a340" by [mamont nikita](https://sketchfab.com/tnikita), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/plane-a340-d3ad0996a8564a94a24ee4b3528b554b))
+  - `cessna-172.glb`: "Cessna-172" by [Sousinho](https://sketchfab.com/sousinho), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/cessna-172-8e8d0a8eefe544eea7c5169c1de2d7c9)), still propeller replaced with a spinning disc
+  - `eclipse-550.glb`: "Plane" by [Noah](https://sketchfab.com/Noaah), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/plane-4c3598cd0ba547aeb10a4833d6a36566))
+  - `a400m.glb`: "Airbus+A400M" by [CloudHub](https://sketchfab.com/cloudhub), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/airbusa400m-17792743f04d415a8a22edd2a0fcab0e)), ramp closed and still propellers replaced with spinning discs
   - `cockpits/warbird.glb`: "The Spitfire Cockpit experience" by [Alexios Apokaukos](https://sketchfab.com/Alexios_Apokaukos), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/the-spitfire-cockpit-experience-fff15c46761b43049520cca82b5b4334))
   - control stick grip in the KAAN, Hürjet and Hürkuş cockpits: "B-8 Fighter Control Stick (Low Poly)" by [StratoArt](https://sketchfab.com/StratoArtStudios), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://sketchfab.com/3d-models/b-8-fighter-control-stick-low-poly-8d85a47465c94c629c9e6cc60f9106d0)); only the grip is used, rescaled and recoloured
   - by [VTX](https://sketchfab.com/VTX_car), all [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/):
@@ -306,6 +314,7 @@ Adding an aircraft: add an entry to `FLEET` in `js/fleet.js`. The model and the 
     - `king-air-350.glb`, `cockpits/turboprop.glb`: "KA350 King Air Flight Deck" ([source](https://sketchfab.com/3d-models/ka350-king-air-flight-deck-380f971d24ba488e993f6cc177fc5732))
     - `cessna-182.glb`, `cockpits/ga.glb`: "Cessna 182 Skylane" ([source](https://sketchfab.com/3d-models/cessna-182-skylane-2dde31b1aa8f484f96bb7ee9d9c5ad26))
   - `cockpits/kaan.glb`, `hurjet.glb` and `hurkus.glb` are SkyRoam's own; the other files in `models/cockpits/` are cut from the model of the same name above; `cockpits/su-57.glb` is the F/A-18C cockpit restyled
+- Trailer (`site/video/`): music "Advertising Music" by Verclub_Music from [Pixabay](https://pixabay.com/music/rock-advertising-advertising-music-623127/) (Pixabay Content License); narration by the author (Turkish) and an ElevenLabs voice (English); moon map from CesiumJS
 - Sounds from [Pixabay](https://pixabay.com/sound-effects/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/):
   - `prop.mp3`: "Propeller.wav" by freesound_community
   - `jet.mp3`: "Jet Engine" by freesound_community

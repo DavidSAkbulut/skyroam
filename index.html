@@ -11,6 +11,10 @@
   <meta property="og:image" content="https://flyskyroam.pages.dev/site/img/istanbul-1600.jpg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://flyskyroam.pages.dev/">
+  <meta property="og:video" content="https://flyskyroam.pages.dev/site/video/trailer-en.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1920">
+  <meta property="og:video:height" content="1080">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://flyskyroam.pages.dev/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +52,7 @@
   <header class="top">
     <a class="top__mark" href="./">SkyRoam</a>
     <nav class="top__nav" aria-label="Site">
+      <button class="quiet" type="button" data-trailer data-i18n="trailerShort">Trailer</button>
       <button class="quiet" type="button" id="langBtn" aria-label="Türkçe">TR</button>
       <a class="top__play" href="play.html" data-i18n="play">Play now</a>
     </nav>
@@ -59,6 +64,7 @@
         <p class="chapter__where" data-i18n="w1">Istanbul, the Bosphorus</p>
         <h2 class="chapter__head" id="h1" data-i18n="h1">Take off from your own street.</h2>
         <p class="chapter__lead" data-i18n="l1">SkyRoam is a free flight game over the real map of the whole planet. It runs in your browser.</p>
+        <button class="pill chapter__watch" type="button" data-trailer data-i18n="trailer">Watch the trailer</button>
       </div>
     </section>
 
@@ -103,6 +109,13 @@
       </div>
     </section>
   </main>
+
+  <!-- the trailer: loaded only when someone asks for it -->
+  <dialog class="trailer" id="trailer" aria-labelledby="trailerHead">
+    <h2 class="visually-hidden" id="trailerHead" data-i18n="trailerTitle">SkyRoam trailer</h2>
+    <video class="trailer__video" id="trailerVideo" controls playsinline preload="none"></video>
+    <button class="quiet trailer__close" type="button" id="trailerClose" data-i18n="close">Close</button>
+  </dialog>
 
   <!-- chrome along the bottom, like an instrument strip -->
   <div class="strip" id="strip">

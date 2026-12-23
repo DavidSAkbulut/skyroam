@@ -112,6 +112,54 @@
    "fwd": "-x",
    "scale": 0.17,
    "ratio": 1
+  },
+  {
+   "src": "c172",
+   "out": "cessna-172",
+   "fwd": "-x",
+   "len": 8.3,
+   "ratio": 0.9,
+   "tex": 2048
+  },
+  {
+   "src": "b777",
+   "out": "b777-300er",
+   "fwd": "-x",
+   "len": 73.9,
+   "ratio": 0.2,
+   "err": 0.0003
+  },
+  {
+   "src": "thy2",
+   "out": "b737-800",
+   "fwd": "-z",
+   "len": 39.5,
+   "ratio": 0.95,
+   "tex": 2048
+  },
+  {
+   "src": "plane_a340",
+   "out": "a380-800",
+   "fwd": "+x",
+   "len": 72.7,
+   "ratio": 0.7,
+   "tex": 2048
+  },
+  {
+   "src": "plane2",
+   "out": "eclipse-550",
+   "fwd": "+z",
+   "len": 10.3,
+   "ratio": 0.22,
+   "err": 0.0006,
+   "tex": 2048
+  },
+  {
+   "src": "a400m",
+   "out": "a400m",
+   "fwd": "-z",
+   "len": 45.1,
+   "ratio": 0.6
   }
  ]
 }

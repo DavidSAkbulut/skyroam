@@ -14,7 +14,7 @@ const D2R = Math.PI / 180;
 const TR = {
   skip: 'Havalanmaya geç', gateHead: 'Bütün dünya bir pist.', gateLoading: 'Kanatlarının altındaki gezegen yükleniyor.',
   gateReady: 'Hazır. Hava kararmak üzere.', enter: 'Göğe gir', enterQuiet: 'Sessiz gir', gateNote: 'Sesle girersin. İstediğin an kapatabilirsin.',
-  play: 'Hemen oyna',
+  play: 'Hemen oyna', trailer: 'Fragmanı izle', trailerShort: 'Fragman', trailerTitle: 'SkyRoam fragmanı', close: 'Kapat',
   w1: 'İstanbul, Boğaz', h1: 'Kendi sokağından havalan.', l1: 'SkyRoam, bütün gezegenin gerçek haritası üzerinde ücretsiz bir uçuş oyunu. Tarayıcında çalışır.',
   w2: 'Marmara Denizi üzerinde', h2: 'Kanatların yüzyılı.', l2: 'Yüzü aşkın gerçek uçak, her biri gerçek boyutu ve hızıyla kuruldu. Kaydırmaya devam et, değişmelerini izle.',
   w3: 'Çanakkale Boğazı, gün batarken', h3: 'Öne otur.', l3: 'Yolcu uçaklarında cam ekranlar, Cessna’da yuvarlak göstergeler ve sana “pull up” diyen bir ses.',
@@ -204,7 +204,23 @@ function updateAudio(dt, engine) {
   L.jet?.src.playbackRate.setTargetAtTime(0.85 + rush * 0.25, t0, 0.5);
   L.wind?.g.gain.setTargetAtTime(0.12 + rush * 0.5, t0, 0.3);
 }
-document.addEventListener('visibilitychange', () => { if (audio.ctx) document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (audio.ctx && !trailer.open) document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); });
+
+// ---------------------------------------------------------------- the trailer, in the page's language
+const trailer = $('trailer'), film = $('trailerVideo');
+document.querySelectorAll('[data-trailer]').forEach(b => b.addEventListener('click', () => {
+  film.poster = `site/video/trailer-${lang}.jpg`;
+  film.src = `site/video/trailer-${lang}.mp4`;
+  trailer.showModal();
+  audio.ctx?.suspend(); // the film has its own sound
+  film.play().catch(() => { /* the controls are there */ });
+}));
+$('trailerClose').addEventListener('click', () => trailer.close());
+trailer.addEventListener('click', e => { if (e.target === trailer) trailer.close(); });
+trailer.addEventListener('close', () => {
+  film.pause(); film.removeAttribute('src'); film.load();
+  audio.ctx?.resume();
+});
 
 // ---------------------------------------------------------------- the gate
 function enter(withSound) {
@@ -366,6 +382,7 @@ function boot() {
     night.alpha = 0.55 * smooth(clamp((u - 0.55) / 0.35, 0, 1));
     document.documentElement.style.setProperty('--sun', (Math.sin(Math.PI * clamp(u * 1.25 + 0.15, 0, 1))).toFixed(3));
     document.documentElement.style.setProperty('--night', dusk.toFixed(3));
+    PlaneModel.night = dusk > 0.6;
 
     // pose along the route; bank into the turns
     const p = at(u), hd = headingAt(u), hdAhead = headingAt(u + 0.01);

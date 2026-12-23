@@ -705,6 +705,7 @@ function skyFrame(dt) {
   if ((skyTick++ % 10) === 0) {
     dark = sky.update(p.lon, p.lat, weather.now.live ? weather.now.cloud * (weather.aboveDeck ? 0.1 : 1) : 0, world.atmosphere.volumetric); // clear sun above the overcast
     document.body.classList.toggle('is-night', dark > 0.6);
+    PlaneModel.night = dark > 0.6;
   }
   if ((skyTick % 600) === 0 && phase === 'flying') weather.refresh(p.lat, p.lon);
   weather.frame(dt, p.lon, p.lat, p.h, p.hdg, p.v, p.g, dark, phase === 'flying' && camMode !== 'nose');
