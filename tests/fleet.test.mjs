@@ -5,7 +5,7 @@ import { FLEET } from '../js/fleet.js';
 import { MODEL_CREDITS } from '../js/models3d.js';
 
 const root = new URL('../', import.meta.url);
-const OWN = ['models/hurjet.glb']; // built for SkyRoam, no third-party credit
+const OWN = ['hurjet', 'hurkus', 'bayraktar-tb2', 'akinci', 'vecihi-k6', 'nud-36'].map(n => `models/${n}.glb`); // built for SkyRoam, no third-party credit
 const urls = FLEET.map(a => a.model?.url).filter(Boolean);
 
 test('aircraft ids are unique', () => {

@@ -16,3 +16,5 @@ npm i @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functi
 8. Copy the files to `models/` and `models/cockpits/`, find the pilot's eye point and add `model: { url, fit: true, gearTop, eye, cockpit }` to the fleet entry (see the main README). Add the attribution and the live display quads (`DISPLAYS`) to `js/models3d.js`, and the credit to the README.
 
 `su57fromf18.mjs` builds the Su-57 cockpit from the F/A-18C one: canopy bow removed, panels tinted, round HUD added.
+
+`fleet_tr_paint.py` and `fleet_tr.py` build the Vecihi K-VI, Nu.D.36, Hürkuş, Bayraktar TB2 and Akıncı from nothing in Blender, after public photos (usage at the top of the files).

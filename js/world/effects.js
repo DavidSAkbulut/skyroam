@@ -62,6 +62,8 @@ export class AircraftEffects {
     const tail = parts.reduce((m, p) => xs(p).reduce((a, v) => Math.min(a, v), m), Infinity);
     const nose = tail + len, sweep = Math.tan((s.sweep || 0) * D2R) * half * 0.8;
     this.tips = [new C3(nose - len * 0.42 - sweep, half, 0), new C3(nose - len * 0.42 - sweep, -half, 0)];
+    const m = ac.model;
+    if (m?.tip) this.tips = [1, -1].map(k => new C3(plane.noseX - m.tip[2], k * m.tip[0], m.tip[1] - plane.gearH));   // measured on the real model
     this.engines = this.jet ? (s.engines?.count > 1 ? [1, -1].map(k => new C3(tail + len * 0.12, k * (s.engines.layout === 'underwing' ? half * 0.34 : 0.9), 0)) : [new C3(tail + len * 0.08, 0, 0)]) : [];
     // afterburners: supersonic military jets with their engines in the fuselage
     if (s.cat === 'military' && this.jet && s.vmax > 1150 && s.engines?.layout === 'internal' && !['f-117a', 'b-2'].includes(s.id)) {
