@@ -102,7 +102,9 @@ main { position: relative; z-index: 2; }
 .chapter__links a:hover { color: var(--color-accent-2); }
 .chapter__links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.chapter__watch { margin-top: var(--space-xl); }
+.chapter__actions { margin-top: var(--space-xl); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
+.chapter__actions a { text-decoration: none; }
+.chapter__actions a[hidden] { display: none; }
 
 /* ---- the trailer */
 .trailer { width: min(1280px, 94vw, calc(82dvh * 16 / 9)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: transparent; color: var(--color-ink); text-align: center; }
@@ -162,4 +164,11 @@ main { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: reduce) {
   .js .gate, .gate__go, .gate__bar > span, .chapter__text, .veil { transition: none; }
   .js.gl .chapter__text { transform: none; }
+}
+
+/* phones held sideways: the first screen's buttons stay clear of the instrument strip */
+@media (max-height: 480px) and (orientation: landscape) {
+  #ch1 .chapter__text { top: 56px; padding-top: 0; }
+  #ch1 .chapter__head { margin-top: var(--space-xs); }
+  #ch1 .chapter__lead, #ch1 .chapter__actions { margin-top: var(--space-sm); }
 }
