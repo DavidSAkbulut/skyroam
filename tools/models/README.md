@@ -13,7 +13,8 @@ npm i @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functi
 5. Propellers: `node prop.mjs in.glb out.glb "x,y,zBack,zFront,rMin,R;m..."` replaces still blades around each hub with a see-through spinning disc.
 6. A second skin under the paint flickers: `node strip.mjs in.glb out.glb MATERIAL` drops it before step 2 (`plane2` is the Eclipse download without `carpaint`).
 7. Paint: `node paint.mjs in.glb out.glb "NAME:metallic,roughness,brightness;..."` for downloads with mirror-smooth or pure white paint (used for the 737, 777, A380 and Eclipse).
-8. Copy the files to `models/` and `models/cockpits/`, find the pilot's eye point and add `model: { url, fit: true, gearTop, eye, cockpit }` to the fleet entry (see the main README). Add the attribution and the live display quads (`DISPLAYS`) to `js/models3d.js`, and the credit to the README.
+8. `python unlogo.py plane_a340.glb plane_a340c.glb` paints the sponsor logos and the lettering out of the A380 download before step 2.
+9. Copy the files to `models/` and `models/cockpits/`, find the pilot's eye point and add `model: { url, fit: true, gearTop, eye, cockpit }` to the fleet entry (see the main README). Add the attribution and the live display quads (`DISPLAYS`) to `js/models3d.js`, and the credit to the README.
 
 `su57fromf18.mjs` builds the Su-57 cockpit from the F/A-18C one: canopy bow removed, panels tinted, round HUD added.
 

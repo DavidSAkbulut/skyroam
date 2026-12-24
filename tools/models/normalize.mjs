@@ -3,7 +3,7 @@
 // Then: transmission glass -> alpha blend, spec/gloss -> metal/rough, simplify, webp textures, draco.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { getBounds, dedup, prune, weld, simplify, textureCompress, draco, metalRough, flatten, join, resample, sparse } from '@gltf-transform/functions';
+import { getBounds, dedup, prune, weld, simplify, textureCompress, draco, metalRough, flatten, join, resample, sparse, unweldPrimitive } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
@@ -56,6 +56,25 @@ function bakeSkins(doc) {
   for (const s of root.listSkins()) s.dispose();
 }
 
+// Draco stores texture coordinates in 12 bits over their whole range. A few details that repeat the texture dozens of
+// times would leave the rest of the surface too coarse, so each triangle moves back next to 0..1.
+const MAX_UV_RANGE = 4;
+function tameUVs(doc) {
+  for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+    const uv = prim.getAttribute('TEXCOORD_0'); if (!uv || prim.getMode() !== 4) continue;
+    const lo = uv.getMin([]), hi = uv.getMax([]);
+    if (Math.max(hi[0] - lo[0], hi[1] - lo[1]) <= MAX_UV_RANGE) continue;
+    unweldPrimitive(prim);
+    const own = prim.getAttribute('TEXCOORD_0').clone(); prim.setAttribute('TEXCOORD_0', own);
+    for (let i = 0; i + 2 < own.getCount(); i += 3) {
+      const t = [0, 1, 2].map(k => own.getElement(i + k, []));
+      const min = [0, 1].map(a => Math.min(...t.map(p => p[a]))), span = [0, 1].map(a => Math.max(...t.map(p => p[a])) - min[a]);
+      t.forEach((p, k) => own.setElement(i + k, p.map((v, a) => (span[a] > 1 ? (v - min[a]) / span[a] : v - Math.floor(min[a])))));
+    }
+    console.log(`  texture coordinates tamed: ${prim.getMaterial()?.getName()}`);
+  }
+}
+
 for (const m of cfg.models) {
   if (only && !only.includes(m.out)) continue;
   const t0 = Date.now();
@@ -65,6 +84,7 @@ for (const m of cfg.models) {
   if (m.dropNodes) { const re = new RegExp(m.dropNodes, 'i'); for (const n of root.listNodes()) if (re.test(n.getName()) || (n.getMesh() && re.test(n.getMesh().getName()))) n.dispose(); }
   if (m.dropMats) { const re = new RegExp(m.dropMats, 'i'); for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) if (p.getMaterial() && re.test(p.getMaterial().getName())) p.dispose(); }
   if (root.listSkins().length) bakeSkins(doc);
+  tameUVs(doc);
   // rotation about Y so that nose -> +Z
   let yaw = { '+z': 0, '-z': Math.PI, '+x': -Math.PI / 2, '-x': Math.PI / 2 }[m.fwd] ?? 0;
   if (m.pca) { const a = pcaYaw(doc); yaw = -a + (m.pcaFlip ? Math.PI : 0); console.log('  pca angle', (a * 180 / Math.PI).toFixed(1)); }

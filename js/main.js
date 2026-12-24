@@ -100,7 +100,9 @@ function updateWxLabel() { $('hWx').textContent = weather.label(getLang()); }
 const TOD_KEY = { auto: 'todAuto', sunrise: 'todSunrise', day: 'todDay', dusk: 'todDusk', night: 'todNight' };
 
 let mapMode = 'loading'; // 'open' (no token) | 'ion' | 'google' | 'lite' (flat, only if the open terrain can't run)
-const ESRI_IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+// blankTile=false: where Esri has no closer picture it answers 404 instead of a grey "Map data not yet available"
+// tile, and the globe keeps the picture from the level above.
+const ESRI_IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
 
 function addLiteImagery() {
   viewer.imageryLayers.removeAll();
