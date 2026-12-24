@@ -4,6 +4,7 @@
 import { resolveAircraft, baseById } from '../js/aircraft.js';
 import { PlaneModel } from '../js/plane.js';
 import { setupSupport } from '../js/support.js';
+import { setupAds } from './ads.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -19,11 +20,11 @@ const TR = {
   w1: 'İstanbul, Boğaz', h1: 'Kendi sokağından havalan.', l1: 'SkyRoam, bütün gezegenin gerçek haritası üzerinde ücretsiz bir uçuş oyunu. Tarayıcında çalışır.',
   w2: 'Marmara Denizi üzerinde', h2: 'Kanatların yüzyılı.', l2: 'Yüzü aşkın gerçek uçak, her biri gerçek boyutu ve hızıyla kuruldu. Kaydırmaya devam et, değişmelerini izle.',
   w3: 'Çanakkale Boğazı, gün batarken', h3: 'Öne otur.', l3: 'Yolcu uçaklarında cam ekranlar, Cessna’da yuvarlak göstergeler ve sana “pull up” diyen bir ses.',
-  w4: 'Truva, ışıklar yanarken', h4: 'İki başparmakla uç.', l4: 'Telefon, klavye ya da oyun kolu. Kurulum yok, hesap yok, reklam yok.',
+  w4: 'Truva, ışıklar yanarken', h4: 'İki başparmakla uç.', l4: 'Telefon, klavye ya da oyun kolu. Kurulum yok, hesap yok, oyunda reklam yok.',
   w5: 'Bergama, karanlık çökünce', h5: 'Nereden havalanacaksın?',
   townLabel: 'Havalanacağın kasaba ya da şehir', townPh: 'Herhangi bir yer yaz', takeoff: 'Havalan',
   l5: 'Lite modda harita ücretsiz ve düzdür. Dağlar ve binalar için kendi ücretsiz Cesium ion anahtarını ekle; anahtar tarayıcından çıkmaz.',
-  openGame: 'Oyunu aç', source: 'Kaynak kod', support: 'Oyuna destek ol',
+  openGame: 'Oyunu aç', source: 'Kaynak kod', support: 'Oyuna destek ol', sponsor: 'Sponsor', sponsorYou: 'Burada reklam ver', ad: 'Reklam', privacy: 'Gizlilik', cookies: 'Çerez ayarları',
   soundOn: 'Ses açık', soundOff: 'Ses kapalı', motion: 'Hareketi azalt', clear: 'Sade görünüm', hint: 'Uçmak için kaydır',
   c1: 'Kalkış', c2: 'Uçaklar', c3: 'Kokpit', c4: 'Kontroller', c5: 'Senin yerin',
   searching: 'Aranıyor…', none: 'Bu adla bir yer bulamadım. Başka bir yazımla dene.', failed: 'Arama şu an çalışmıyor. Oyunu açıp menüden seçebilirsin.',
@@ -31,6 +32,7 @@ const TR = {
 };
 const EN = {};
 setupSupport();
+setupAds();
 document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.textContent; });
 document.querySelectorAll('[data-i18n-ph]').forEach(el => { EN[el.dataset.i18nPh] = el.placeholder; });
 Object.assign(EN, {
@@ -119,8 +121,9 @@ let reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let progress = 0, shown = 0; // scroll progress and the eased value the camera follows
 
 function readScroll() {
-  const max = document.documentElement.scrollHeight - innerHeight;
+  const max = $('main').offsetHeight - innerHeight;   // the flight ends with the last chapter, not with the footer
   progress = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
+  document.documentElement.classList.toggle('at-end', scrollY > max + 24);   // the bars step aside for the footer
 }
 addEventListener('scroll', readScroll, { passive: true });
 addEventListener('resize', readScroll);

@@ -64,6 +64,7 @@
           <button class="pill" type="button" data-trailer data-i18n="trailer">Watch the trailer</button>
           <a class="pill" data-support target="_blank" rel="noopener noreferrer" hidden data-i18n="support">Support the game</a>
         </p>
+        <p class="sponsor"><span data-i18n="sponsor">Sponsor</span> <a href="https://www.linkedin.com/in/suleyman-akbulut-cyber-security-engineer" target="_blank" rel="noopener noreferrer" data-i18n="sponsorYou">Your ad here</a></p>
       </div>
     </section>
 
@@ -88,7 +89,7 @@
       <div class="chapter__text">
         <p class="chapter__where" data-i18n="w4">Troy, as the lights come on</p>
         <h2 class="chapter__head" id="h4" data-i18n="h4">Fly with two thumbs.</h2>
-        <p class="chapter__lead" data-i18n="l4">On a phone, keyboard or gamepad. No install, no account, no ads.</p>
+        <p class="chapter__lead" data-i18n="l4">On a phone, keyboard or gamepad. No install, no account, no ads in the game.</p>
       </div>
     </section>
 
@@ -108,6 +109,15 @@
       </div>
     </section>
   </main>
+
+  <!-- the end of the page: the only place with a Google ad, and only once AdSense is set up in site/ads.js -->
+  <footer class="foot">
+    <aside class="ad" data-ad hidden aria-labelledby="adLabel">
+      <p class="ad__label" id="adLabel" data-i18n="ad">Advertisement</p>
+      <div class="ad__box"></div>
+    </aside>
+    <p class="foot__links"><a href="privacy.html" data-i18n="privacy">Privacy</a> <button class="quiet" type="button" data-ads-only data-consent hidden data-i18n="cookies">Cookie settings</button></p>
+  </footer>
 
   <!-- the trailer: loaded only when someone asks for it -->
   <dialog class="trailer" id="trailer" aria-labelledby="trailerHead">

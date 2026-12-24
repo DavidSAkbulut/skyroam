@@ -1,0 +1,8 @@
+.page { max-width: 68ch; margin: 0 auto; padding: var(--space-xl) var(--space-md) var(--space-3xl); }
+.page article { margin-top: var(--space-2xl); }
+.page h1 { font-size: var(--text-2xl); font-weight: 300; }
+.page h2 { margin-top: var(--space-xl); font-size: var(--text-lg); font-weight: 500; }
+.page p, .page ul { margin-top: var(--space-sm); color: var(--color-ink-2); }
+.page li { margin-top: var(--space-2xs); }
+.page a { color: var(--color-ink); }
+.page a:hover { color: var(--color-accent-2); }

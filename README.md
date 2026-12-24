@@ -235,6 +235,7 @@ js/cockpit3d.js   3D cockpit model around the camera in cockpit view, placed on 
 js/screens3d.js   live screens of the 3D cockpits: instruments drawn into each display, projected every frame
 sw.js             service worker: stores the game's own files and the engine, never map data (raise CACHE to clear old copies)
 js/install.js     the menu's install button
+site/ads.js       the website's one ad place (off until AdSense is set up; never in the game)
 js/support.js     the PayPal support link (hidden while its address is empty)
 js/displays3d.js  pages of the Hürjet and Hürkuş displays
 js/kaan-display.js pages of KAAN's panoramic display
