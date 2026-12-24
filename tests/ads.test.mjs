@@ -16,3 +16,11 @@ test('the game page carries no ads', () => {
   const page = readFileSync(new URL('../play.html', import.meta.url), 'utf8') + readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /adsbygoogle|googlesyndication|site\/ads\.js/);
 });
+
+test('the AdSense account is the same everywhere', () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const id = /^google\.com, pub-(\d{16}), DIRECT, f08c47fec0942fa0\s*$/.exec(read('ads.txt'))?.[1];
+  assert.ok(id);
+  for (const page of ['index.html', 'privacy.html']) assert.ok(read(page).includes(`<meta name="google-adsense-account" content="ca-pub-${id}">`), page);
+  assert.ok(!ADSENSE.client || ADSENSE.client === `ca-pub-${id}`);
+});
