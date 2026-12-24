@@ -96,7 +96,8 @@ main { position: relative; z-index: 2; }
 .chapter--end { min-height: 170vh; }
 .chapter--end .chapter__text { top: clamp(80px, 12vh, 130px); }
 .chapter__small { margin: var(--space-xl) auto 0; max-width: 52ch; font-size: var(--text-sm); color: var(--color-ink-2); }
-.chapter__links { margin-top: var(--space-md); display: flex; justify-content: center; gap: var(--space-xl); }
+.chapter__links { margin-top: var(--space-md); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-xl); }
+.chapter__links a[hidden] { display: none; }
 .chapter__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); text-underline-offset: 0.3em; }
 .chapter__links a:hover { color: var(--color-accent-2); }
 .chapter__links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

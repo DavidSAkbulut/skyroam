@@ -11,6 +11,7 @@ import { initMenu } from './menu.js';
 import { Cockpit } from './cockpit.js';
 import { Cockpit3D } from './cockpit3d.js';
 import { setupInstall } from './install.js';
+import { setupSupport } from './support.js';
 import { Head } from './head.js';
 import { Screens3D } from './screens3d.js';
 import { statsOf, baseById } from './aircraft.js';
@@ -881,6 +882,7 @@ scene.preUpdate.addEventListener(() => {
 if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) $('touchNote').hidden = false;
 
 setupInstall(toast);
+setupSupport();
 if (!navigator.onLine) toast(t('offline'), 6000);
 setPhase('menu');
 setupMap().then(() => {

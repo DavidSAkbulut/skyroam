@@ -173,6 +173,7 @@ The proxy only answers `GET /v2/point/{lat}/{lon}/{nm}` (at most 100 nm), only f
 - Simulated air traffic sends nothing. Live air traffic sends your position rounded to about 1 km to your own proxy and from there to [adsb.lol](https://adsb.lol/) every 10 seconds while you fly.
 - At night the game loads Esri satellite tiles a second time to draw street lights, and NASA GIBS night tiles.
 - Settings, custom aircraft and best times are kept in `localStorage`. There is no server and no tracking.
+- The support link only opens PayPal in a new tab when you press it. Nothing is loaded from PayPal before that.
 - The website loads map tiles from Esri and NASA GIBS, its font from Google Fonts, and sends a typed town name to Open-Meteo only when you press Take off. The trailer is a YouTube video (`youtube-nocookie.com`); nothing is loaded from YouTube until you press the trailer button. It has no analytics; your language choice is kept in `localStorage`.
 
 ## Controls / Kontroller
@@ -234,6 +235,7 @@ js/cockpit3d.js   3D cockpit model around the camera in cockpit view, placed on 
 js/screens3d.js   live screens of the 3D cockpits: instruments drawn into each display, projected every frame
 sw.js             service worker: stores the game's own files and the engine, never map data (raise CACHE to clear old copies)
 js/install.js     the menu's install button
+js/support.js     the PayPal support link (hidden while its address is empty)
 js/displays3d.js  pages of the Hürjet and Hürkuş displays
 js/kaan-display.js pages of KAAN's panoramic display
 js/panels3d.js    sharp key panels and display frames drawn over the 3D cockpits

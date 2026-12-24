@@ -3,6 +3,7 @@
 // the aircraft are the game's own generated models, and the sun really sets as you scroll.
 import { resolveAircraft, baseById } from '../js/aircraft.js';
 import { PlaneModel } from '../js/plane.js';
+import { setupSupport } from '../js/support.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -22,13 +23,14 @@ const TR = {
   w5: 'Bergama, karanlık çökünce', h5: 'Nereden havalanacaksın?',
   townLabel: 'Havalanacağın kasaba ya da şehir', townPh: 'Herhangi bir yer yaz', takeoff: 'Havalan',
   l5: 'Lite modda harita ücretsiz ve düzdür. Dağlar ve binalar için kendi ücretsiz Cesium ion anahtarını ekle; anahtar tarayıcından çıkmaz.',
-  openGame: 'Oyunu aç', source: 'Kaynak kod',
+  openGame: 'Oyunu aç', source: 'Kaynak kod', support: 'Oyuna destek ol',
   soundOn: 'Ses açık', soundOff: 'Ses kapalı', motion: 'Hareketi azalt', clear: 'Sade görünüm', hint: 'Uçmak için kaydır',
   c1: 'Kalkış', c2: 'Uçaklar', c3: 'Kokpit', c4: 'Kontroller', c5: 'Senin yerin',
   searching: 'Aranıyor…', none: 'Bu adla bir yer bulamadım. Başka bir yazımla dene.', failed: 'Arama şu an çalışmıyor. Oyunu açıp menüden seçebilirsin.',
   pick: 'Hangisi?', empty: 'Önce bir yer adı yaz.',
 };
 const EN = {};
+setupSupport();
 document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.textContent; });
 document.querySelectorAll('[data-i18n-ph]').forEach(el => { EN[el.dataset.i18nPh] = el.placeholder; });
 Object.assign(EN, {

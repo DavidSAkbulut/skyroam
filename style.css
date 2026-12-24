@@ -87,6 +87,8 @@ button.primary:hover { filter: brightness(1.08); }
 button.secondary { background: rgba(56,189,248,.16); border-color: var(--accent); }
 button.ghost { background: transparent; }
 button.small { padding: 6px 10px; font-size: 13px; }
+.support-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: -10px; font-size: 13px; color: var(--accent); text-underline-offset: 0.3em; }
+.support-link[hidden] { display: none; }
 
 details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
